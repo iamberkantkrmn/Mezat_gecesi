@@ -229,7 +229,7 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
           <div class="amt">
             <button class="sq" id="minus" aria-label="Azalt">−</button>
             <input id="amt" type="number" inputmode="numeric" min="0" aria-label="Fiyat">
-            <span class="v">$</span>
+            <span class="v">₺</span>
             <button class="sq" id="plus" aria-label="Arttır">+</button>
             <button class="pri" id="sell">Sat</button>
           </div>
@@ -662,7 +662,7 @@ function openGuide(){
   <div class="toc"><a href="#g-oyun">Oyunun amacı</a><a href="#g-basla">Başlarken</a><a href="#g-mezat">Açık artırma</a><a href="#g-dugme">Düğmeler</a><a href="#g-ayar">Ayarlar ve kurallar</a><a href="#g-icerik">Kendi içeriğin</a><a href="#g-yedek">Yedek ve paylaşım</a><a href="#g-sss">Sık sorulanlar</a></div>
 
   <h3 id="g-oyun">Oyunun amacı</h3>
-  <p>Mezat Gecesi, en az iki kişiyle oynanan bir açık artırma oyunudur. Her yarışmacı aynı bütçeyle başlar (varsayılan 20$). Ekrana sırayla gelen maddeler (bir futbolcu, bir yemek, bir üniversite mekânı…) en yüksek teklifi verene satılır. Herkes hakkını doldurduğunda oyun biter ve en iyi seti kimin topladığına birlikte karar verirsiniz.</p>
+  <p>Mezat Gecesi, en az iki kişiyle oynanan bir açık artırma oyunudur. Her yarışmacı aynı bütçeyle başlar (varsayılan 20₺). Ekrana sırayla gelen maddeler (bir futbolcu, bir yemek, bir üniversite mekânı…) en yüksek teklifi verene satılır. Herkes hakkını doldurduğunda oyun biter ve en iyi seti kimin topladığına birlikte karar verirsiniz.</p>
   <p>Paketlerde iyi maddelerin arasına bilerek zayıf seçenekler de konmuştur. Bütçeyi doğru yönetmek ve tuzağa düşmemek oyunun özüdür.</p>
 
   <h3 id="g-basla">Başlarken</h3>
@@ -680,7 +680,7 @@ function openGuide(){
     <li>Madde yarışmacının kürsüsüne eklenir, fiyat bütçesinden düşer ve kısa bir süre sonra sıradaki madde kendiliğinden gelir.</li>
     <li>Herkes hakkını doldurduğunda ya da maddeler bittiğinde <b>Sonuçlar</b> ekranı açılır.</li>
   </ol>
-  <div class="note">Bütçesi biten bir yarışmacı kalan haklarını 0$'a doldurabilir; böylece oyun hiçbir zaman takılmaz.</div>
+  <div class="note">Bütçesi biten bir yarışmacı kalan haklarını 0₺'ye doldurabilir; böylece oyun hiçbir zaman takılmaz.</div>
 
   <h3 id="g-dugme">Oyun ekranındaki düğmeler</h3>
   <ul>
@@ -701,7 +701,7 @@ function openGuide(){
   <h3 id="g-ayar">Ayarlar ve kurallar</h3>
   <ul>
     <li><b>Yarışmacı sayısı ve isimleri:</b> 2 ile 4 kişi arası. İsimler kürsülerde görünür.</li>
-    <li><b>Başlangıç bütçesi:</b> Herkesin oyuna başladığı para (varsayılan 20$).</li>
+    <li><b>Başlangıç bütçesi:</b> Herkesin oyuna başladığı para (varsayılan 20₺).</li>
     <li><b>Kişi başı madde sayısı:</b> Herkesin alabileceği en fazla madde (varsayılan 5). Paket bu sayıya yetecek kadar büyük değilse hak sayısı kendiliğinden düşürülür ve paket kartında "herkes 2 alır" gibi yazar.</li>
     <li><b>Gizli oyun (sadece Futbol):</b> Futbol kategorisindeki kutucuk. Açıkken ipucu olan maddelerde sadece ipucu görünür, isim satıştan sonra açılır. Kapalıyken isim ve ipucu birlikte görünür.</li>
   </ul>
@@ -756,7 +756,7 @@ $('settingsBtn').onclick=()=>{const s=DB.set;
   modal(`<h2>Ayarlar</h2><p class="muted" style="margin:0">Yeni başlatılan oyunlarda geçerli olur.</p>
    <label>Yarışmacı sayısı (2–4)</label><div class="amt" style="margin-top:0"><button class="sq" id="sMinus" aria-label="Yarışmacı azalt">−</button><span class="v" id="sCountV" aria-live="polite" style="min-width:40px;text-align:center">${s.players.length}</span><button class="sq" id="sPlus" aria-label="Yarışmacı ekle">+</button><input id="sCount" type="hidden" value="${s.players.length}"></div>
    <div id="sNames"></div>
-   <label for="sBud">Başlangıç bütçesi ($)</label><input id="sBud" type="number" min="1" value="${s.budget}">
+   <label for="sBud">Başlangıç bütçesi (₺)</label><input id="sBud" type="number" min="1" value="${s.budget}">
    <label for="sLim">Kişi başı madde sayısı</label><input id="sLim" type="number" min="1" value="${s.limit}">
    <div class="row" style="margin-top:12px"><button class="pri" id="sSave">Kaydet</button><button data-close>Vazgeç</button></div>`);
   const names=[...s.players];
@@ -822,14 +822,14 @@ function renderGame(){
   $('gSub').textContent=`${DB.tabs[G.tab].name} · herkes ${G.limit} ${pack().u||DB.tabs[G.tab].unit||'madde'}${G.hidden?' · gizli oyun, ✎ ile gerçek isim':''}`;
   $('gCount').textContent=`Satılan ${Object.keys(G.sold).length} / ${N}`;
   const card=(pl,i)=>`<div class="pl ${G.sel===i&&!sold?'sel':''}" style="--c:${COLORS[i]}"><div class="hd"><button class="nmb" data-ren="${i}" title="İsmi değiştir">${esc(pl.name)} ✎</button><span>${pl.items.length}/${G.limit}</span></div>
-    <div class="bd"><div class="bud">${pl.budget}$</div>
-    <ul>${pl.items.map(x=>`<li><span>${esc(x.n)}</span><span>${x.price}$</span></li>`).join('')||'<li><span class="muted">Henüz bir şey almadı</span><span></span></li>'}</ul></div></div>`;
+    <div class="bd"><div class="bud">${pl.budget}₺</div>
+    <ul>${pl.items.map(x=>`<li><span>${esc(x.n)}</span><span>${x.price}₺</span></li>`).join('')||'<li><span class="muted">Henüz bir şey almadı</span><span></span></li>'}</ul></div></div>`;
   const half=Math.ceil(G.players.length/2);
   $('left').innerHTML=G.players.slice(0,half).map((pl,i)=>card(pl,i)).join('');
   $('right').innerHTML=G.players.slice(half).map((pl,i)=>card(pl,i+half)).join('');
   const sc=sold?COLORS[sold.p]:'';
   $('lot').style.borderColor=sold?sc:'';
-  $('lot').innerHTML=(sold?`<span class="badge" style="--c:${sc}">${esc(G.players[sold.p].name)} · ${sold.price}$</span>`:'')
+  $('lot').innerHTML=(sold?`<span class="badge" style="--c:${sc}">${esc(G.players[sold.p].name)} · ${sold.price}₺</span>`:'')
     +(hidden?`<div class="q">?</div>`:`<div class="nmx">${esc(it.n)}</div>`)
     +(it.h?`<div class="ht">${esc(it.h)}</div>`:'')
     +(G.hidden&&it.h&&!sold?`<button class="pen" id="pen" aria-label="${hidden?'Gerçek ismi göster':'İsmi gizle'}">✎</button>`:'');
@@ -858,7 +858,7 @@ $('sell').onclick=()=>{const pl=G.players[G.sel],it=itemAt(G.idx);
   if(G.sold[G.idx]||advT)return;if(pl.items.length>=G.limit)return toast(pl.name+' zaten '+G.limit+' madde aldı');
   if(G.amt>pl.budget)return toast(pl.name+' için bütçe yetmiyor');
   pl.budget-=G.amt;pl.items.push({n:it.n,price:G.amt});G.sold[G.idx]={p:G.sel,price:G.amt};G.hist.push(G.idx);G.amt=1;save();renderGame();
-  toast(`${it.n} → ${pl.name} (${G.sold[G.idx].price}$)`);
+  toast(`${it.n} → ${pl.name} (${G.sold[G.idx].price}₺)`);
   advT=setTimeout(()=>{advT=null;if(G)next()},1100)};
 function next(){const p=pack();if(!p)return;const n=G.ord.length;
   if(G.players[G.sel].items.length>=G.limit){const f=G.players.findIndex(pl=>pl.items.length<G.limit);if(f>=0)G.sel=f}
@@ -917,9 +917,9 @@ function openFullList(){
 }
 $('fullList').onclick=openFullList;
 try{new ResizeObserver(()=>document.body.style.setProperty('--barH',$('bar').offsetHeight+'px')).observe($('bar'))}catch(_){}
-function resultText(){return G.players.map(pl=>`${pl.name} (kalan ${pl.budget}$)\n`+(pl.items.map(x=>`- ${x.n}: ${x.price}$`).join('\n')||'- hiçbir şey')).join('\n\n')}
+function resultText(){return G.players.map(pl=>`${pl.name} (kalan ${pl.budget}₺)\n`+(pl.items.map(x=>`- ${x.n}: ${x.price}₺`).join('\n')||'- hiçbir şey')).join('\n\n')}
 function showResults(){
-  modal(`<h2>${esc(pack().name)} · Sonuçlar</h2><div class="res">${G.players.map((pl,i)=>`<div class="pl" style="--c:${COLORS[i]};min-height:0"><div class="hd"><span class="nm">${esc(pl.name)}</span><span>harcadı ${G.budget-pl.budget}$</span></div><div class="bd"><div class="bud">${pl.budget}$</div><ul>${pl.items.map(x=>`<li><span>${esc(x.n)}</span><span>${x.price}$</span></li>`).join('')||'<li><span class="muted">Hiçbir şey almadı</span></li>'}</ul></div></div>`).join('')}</div>
+  modal(`<h2>${esc(pack().name)} · Sonuçlar</h2><div class="res">${G.players.map((pl,i)=>`<div class="pl" style="--c:${COLORS[i]};min-height:0"><div class="hd"><span class="nm">${esc(pl.name)}</span><span>harcadı ${G.budget-pl.budget}₺</span></div><div class="bd"><div class="bud">${pl.budget}₺</div><ul>${pl.items.map(x=>`<li><span>${esc(x.n)}</span><span>${x.price}₺</span></li>`).join('')||'<li><span class="muted">Hiçbir şey almadı</span></li>'}</ul></div></div>`).join('')}</div>
    <div class="row" style="margin-top:14px"><button class="pri" id="rAgain">Bu paketle yeni oyun</button><button id="rMenu">Kategoriye dön</button><button id="rCopy">Sonuçları kopyala</button><button data-close>Kapat</button></div>`);
   $('rAgain').onclick=()=>{close();startGame(G.pack,G.tab)};
   $('rMenu').onclick=()=>{close();curTab=G.tab;G=null;paused=null;save();show()};
