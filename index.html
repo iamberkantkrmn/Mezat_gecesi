@@ -80,7 +80,10 @@ nav>button{background:#fff;color:var(--sunInk)}
 .empty{grid-column:1/-1;padding:22px;border:2.5px dashed var(--soft);border-radius:14px;color:var(--soft)}
 .chk{display:flex;gap:10px;align-items:center;margin:0;color:var(--ink);font-weight:700;cursor:pointer;border:2.5px solid var(--edge);border-radius:10px;padding:0 12px;min-height:44px;background:var(--card);box-shadow:3px 3px 0 var(--edge)}
 .chk input{width:22px;height:22px;min-height:0;accent-color:#ff5a36}
-.crumbs{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.crumbs{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px;background:var(--sun);color:var(--sunInk);border:2.5px solid #15121a;border-radius:12px;padding:5px 6px 5px 14px;font-weight:700;font-size:15px;--edge:#15121a}
+.crumbs button{min-height:36px;padding:0 12px;font-size:14px;background:#fff;color:var(--sunInk);box-shadow:2px 2px 0 #15121a}
+body.inmenu nav{display:none}
+body.inmenu .wrap{padding-top:14px}
 .resume{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--sun);color:var(--sunInk);border:2.5px solid var(--edge);border-radius:14px;padding:10px 14px;margin-bottom:18px;box-shadow:var(--sh);font-weight:700}
 .resume span{flex:1;min-width:180px}
 .brand{cursor:pointer}
@@ -106,6 +109,7 @@ nav,.bar,.resume{--edge:#15121a}
 .bkstep{display:flex;gap:12px;margin-top:16px;align-items:flex-start}
 .bkstep .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:var(--sunInk);border:2.5px solid var(--edge);font-family:Bungee,sans-serif}
 .bkstep p{margin:4px 0 8px;font-size:15px}
+.mx{position:sticky;top:0;float:right;margin:-6px -6px 0 10px;width:42px;height:42px;min-height:42px;padding:0;font-size:18px;line-height:1;z-index:3;background:var(--card);color:var(--ink)}
 /* oyun */
 .gtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .count{font-family:Bungee,sans-serif;font-size:18px;white-space:nowrap;background:var(--sun);color:var(--sunInk);border:2.5px solid var(--edge);border-radius:10px;padding:6px 12px;box-shadow:3px 3px 0 var(--edge)}
@@ -202,7 +206,7 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
     </div>
   </section>
   <section id="menu">
-    <div class="crumbs"><button id="backMode">← Mod seçimine dön</button><span class="muted" id="crumb"></span></div>
+    <div class="crumbs"><span id="crumb"></span><button id="backMode">Modu değiştir</button></div>
     <p class="catlabel" id="catLabel">Kategori seç</p>
     <div class="cats" id="tabs"></div>
     <div class="resume hide" id="resume"><span id="resumeTxt"></span><button class="pri" id="resumeBtn">Oyuna devam et</button><button id="resumeDrop">Bırak</button></div>
@@ -619,7 +623,7 @@ $('editTab').onclick=()=>openTabEditor();
 $('hideNames').onchange=e=>{DB.set.hidden=e.target.checked;save();renderMenu();toast(e.target.checked?'Gizli oyun açık: ipucu olan maddelerde isim satıştan sonra görünür':'İsimler doğrudan görünecek')};
 
 /* ---------- MODAL ---------- */
-const modal=html=>{$('box').innerHTML=html;$('modal').classList.remove('hide');const f=$('box').querySelector('input,textarea');f&&f.focus()};
+const modal=html=>{$('box').innerHTML='<button class="mx" data-close aria-label="Kapat" title="Kapat">✕</button>'+html;$('modal').classList.remove('hide');const f=$('box').querySelector('input,textarea');f&&f.focus()};
 const close=()=>$('modal').classList.add('hide');
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!=null)close()});
 function twoStep(btn,fn){if(btn.dataset.sure==='1')return fn();btn.dataset.sure='1';const o=btn.textContent;btn.textContent='Emin misin? Tekrar bas';setTimeout(()=>{btn.dataset.sure='';btn.textContent=o},2500)}
@@ -939,11 +943,11 @@ function show(){
   $('modeBtn').textContent=!mode?'Mod seç':mode.type==='genel'?'Mod: Genel':'Mod: Üniversite';
   $('modeBtn').classList.toggle('hide',home);
   renderTabs();if(G)renderGame();else if(home){$('uniPick').classList.toggle('hide',!picking);renderHome()}else renderMenu();
-  document.body.classList.toggle('ingame',!!G);
+  document.body.classList.toggle('ingame',!!G);document.body.classList.toggle('inmenu',!G&&!!mode);
   const v=G?'oyun':home?'secim':'menu';
   if(!home&&!G){const p=paused&&DB.tabs[paused.tab]?.packs[paused.pack];$('resume').classList.toggle('hide',!p);
     if(p)$('resumeTxt').textContent=`Yarım kalan oyun: ${p.name} (${Object.keys(paused.sold).length}/${paused.ord.length} satıldı)`;
-    $('crumb').textContent=mode.type==='genel'?'Genel mod':'Üniversite modu';$('catLabel').textContent=mode.type==='genel'?'Kategori seç':'Üniversite seç'}
+    $('crumb').textContent=mode.type==='genel'?'Mod: Genel':'Mod: Üniversite';$('catLabel').textContent=mode.type==='genel'?'Kategori seç':'Üniversite seç'}
   if(v!==curView){const first=curView===null;curView=v;
     try{if(location.hash.slice(1)!==v){if(first)location.replace('#'+v);else location.hash=v}}catch(_){}
     try{window.scrollTo(0,0)}catch(_){}}
