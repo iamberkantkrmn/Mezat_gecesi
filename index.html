@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mezat Gecesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gürültülü, şakacı bir mahalle mezatı; arkadaş arası yarışma gecesi
+   IDEA: mezatta ürüne asılan karton fiyat etiketi; her lot ipli bir etiket, paketler numaralı biletler
+   PICTURE: ortada delikli, ipe asılı kocaman etiket kartı; yanlarda kalın çerçeveli renkli yarışmacı kürsüleri
+   COLOUR and TYPE: güneş sarısı bant, mürekkep siyahı kalın çizgiler ve sert gölgeler, domates/mavi/yeşil/mor yarışmacılar; Bungee başlık + Rubik metin
+   LAYOUT: sarı üst bant + bilet ızgarası; oyunda kürsü | etiket | kürsü, mobilde etiket üstte */
+:root{color-scheme:light dark;
+--bg:#fbf8f2;--card:#ffffff;--bg2:#f3eee4;--ink:#15121a;--soft:#6a6272;--edge:#15121a;
+--sun:#ffd23f;--sunInk:#15121a;--tag:#fff3c4;--sh:4px 4px 0 var(--edge)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17141d;--card:#241f2c;--bg2:#1d1924;--ink:#f6f1ff;--soft:#b7adc6;--edge:#cfc6de;--tag:#3a3020}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17141d;--card:#241f2c;--bg2:#1d1924;--ink:#f6f1ff;--soft:#b7adc6;--edge:#cfc6de;--tag:#3a3020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.big,h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,5vw,46px);text-wrap:balance}
+h2{font-size:22px}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:2.5px solid var(--edge);background:var(--card);padding:0 14px;cursor:pointer;font-weight:700;box-shadow:3px 3px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.pack:focus-visible{outline:3px solid #2e6bff;outline-offset:3px}
+button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.pri{background:var(--sun);color:var(--sunInk)}
+input,textarea,select{width:100%;min-height:44px;border:2.5px solid var(--edge);border-radius:10px;background:var(--card);padding:8px 10px}
+textarea{min-height:240px;font-size:15px;line-height:1.5}
+label{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px;font-weight:500}
+.muted{color:var(--soft)}.hide{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* üst bant */
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(3vw,12px);background:var(--sun);color:var(--sunInk);border-bottom:3px solid var(--edge);position:sticky;top:0;z-index:5}
+.brand{font-family:Bungee,sans-serif;font-size:19px;margin-right:6px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+nav .grow{flex:1}
+.catlabel{font-family:Bungee,sans-serif;font-size:15px;margin:0 0 8px;color:var(--soft)}
+.cats{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));margin:0 0 26px}
+.cats button{min-height:64px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 14px;border-radius:12px}
+.cats button span{font-size:16px;line-height:1.2}
+.cats button small{font-size:13px;font-weight:500;color:var(--soft)}
+.cats button{--cb:#2e6bff;background:var(--cb);color:#fff;border-color:#15121a;box-shadow:3px 3px 0 #15121a}
+.cats button small{color:#fff;opacity:.85}
+.cats button:nth-child(4n+1){--cb:#ff5a36}.cats button:nth-child(4n+2){--cb:#2e6bff}.cats button:nth-child(4n+3){--cb:#16a065}.cats button:nth-child(4n){--cb:#8f5cff}
+.cats button.on{background:var(--sun);color:var(--sunInk);outline:3px solid var(--ink);outline-offset:2px}
+.cats button.on small{color:var(--sunInk);opacity:.75}
+.cats button.add{border-style:dashed;border-color:var(--soft);background:transparent;box-shadow:none;align-items:center;justify-content:center;color:var(--ink)}
+@media(max-width:600px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav>button{background:#fff;color:var(--sunInk)}
+.wrap{max-width:1280px;margin:0 auto;padding:26px max(3vw,12px) 120px}
+/* menü: biletler */
+.packs{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));margin-top:24px}
+.pack{position:relative;text-align:left;background:var(--card);border:2.5px solid var(--edge);border-radius:14px;padding:16px 16px 14px 22px;min-height:132px;display:flex;flex-direction:column;gap:4px;cursor:pointer;box-shadow:var(--sh);transition:transform .1s}
+.pack:before{content:"";position:absolute;left:-2px;top:14px;bottom:14px;border-left:3px dashed var(--soft);opacity:.5}
+.pack:nth-child(4n+1){--c:#ff5a36}.pack:nth-child(4n+2){--c:#2e6bff}.pack:nth-child(4n+3){--c:#18b26b}.pack:nth-child(4n){--c:#8f5cff}
+.pack:hover{transform:translate(-2px,-2px) rotate(-.6deg)}
+.pack .no{font-family:Bungee,sans-serif;color:var(--c);font-size:28px;line-height:1}
+.pack b{font-size:16px;line-height:1.25}.pack small{color:var(--soft);font-size:14px;margin-top:auto}
+.pack .ed{position:absolute;top:10px;right:10px;min-height:36px;width:36px;padding:0;font-size:15px;box-shadow:2px 2px 0 var(--edge)}
+.pack.add{align-items:center;justify-content:center;background:var(--bg2);border-style:dashed;color:var(--soft)}
+.pack.add:before{display:none}
+/* mod paneli */
+.modes{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:22px}
+.mode{text-align:left;min-height:190px;padding:22px;border-radius:18px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;position:relative;overflow:hidden;box-shadow:6px 6px 0 var(--edge)}
+.mode b{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(26px,4vw,36px);line-height:1}
+.mode span{font-weight:500;font-size:16px;max-width:34ch}
+.mode svg{position:absolute;right:16px;top:16px;width:84px;height:84px}
+.mode.g{background:#ff5a36;color:#fff}.mode.u{background:#2e6bff;color:#fff}
+.mode.on{outline:4px solid var(--sun);outline-offset:3px}
+.unis{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px}
+.unis button{font-size:17px}
+.uniadd{display:flex;gap:8px;max-width:520px}
+#modeBtn{background:var(--sunInk);color:var(--sun)}
+.empty{grid-column:1/-1;padding:22px;border:2.5px dashed var(--soft);border-radius:14px;color:var(--soft)}
+.chk{display:flex;gap:10px;align-items:center;margin:0;color:var(--ink);font-weight:700;cursor:pointer;border:2.5px solid var(--edge);border-radius:10px;padding:0 12px;min-height:44px;background:var(--card);box-shadow:3px 3px 0 var(--edge)}
+.chk input{width:22px;height:22px;min-height:0;accent-color:#ff5a36}
+.crumbs{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.resume{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--sun);color:var(--sunInk);border:2.5px solid var(--edge);border-radius:14px;padding:10px 14px;margin-bottom:18px;box-shadow:var(--sh);font-weight:700}
+.resume span{flex:1;min-width:180px}
+.brand{cursor:pointer}
+.how{background:var(--card);border:2.5px solid var(--edge);border-radius:14px;padding:12px 16px;box-shadow:var(--sh);max-width:760px}
+.how summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.how ol{margin:10px 0;padding-left:20px}.how li{margin:6px 0}
+.howbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:22px;background:var(--card);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);max-width:860px}
+.howbox div{flex:1;min-width:240px}
+.guide h3{font-family:Bungee,sans-serif;font-weight:400;font-size:17px;margin:20px 0 6px}
+.guide p,.guide li{font-size:15.5px;line-height:1.55}.guide ul,.guide ol{padding-left:20px;margin:6px 0}.guide li{margin:5px 0}
+.guide .toc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.guide .toc a{font-size:14px;font-weight:700;color:inherit;border:2px solid var(--edge);border-radius:99px;padding:4px 10px;text-decoration:none}
+.guide .note{background:var(--bg2);border-left:4px solid #ff5a36;padding:8px 12px;border-radius:6px;margin:8px 0}
+.fl h3{font-family:Bungee,sans-serif;font-weight:400;font-size:16px;margin:16px 0 6px}
+.fl ul{list-style:none;padding:0;margin:0;max-height:34vh;max-height:30dvh;overflow:auto;border:2px solid var(--line,#ddd);border-radius:10px}
+.fl li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1.5px dashed var(--soft)}
+.fl li:last-child{border-bottom:0}.fl li span{flex:1}.fl li small{display:block;color:var(--soft)}
+.fl li button{min-height:36px;padding:0 10px;font-size:14px;box-shadow:2px 2px 0 var(--edge)}
+.fl .sel{background:var(--bg2)}
+.fl input[type=search]{margin-top:6px}
+nav,.bar,.resume{--edge:#15121a}
+.resume button{background:#fff;color:var(--sunInk)}.resume .pri{background:var(--sunInk);color:var(--sun)}
+.bk .note{background:var(--bg2);border-left:4px solid #ff5a36;padding:8px 12px;border-radius:6px;margin:10px 0}
+.bkstep{display:flex;gap:12px;margin-top:16px;align-items:flex-start}
+.bkstep .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:var(--sunInk);border:2.5px solid var(--edge);font-family:Bungee,sans-serif}
+.bkstep p{margin:4px 0 8px;font-size:15px}
+/* oyun */
+.gtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.count{font-family:Bungee,sans-serif;font-size:18px;white-space:nowrap;background:var(--sun);color:var(--sunInk);border:2.5px solid var(--edge);border-radius:10px;padding:6px 12px;box-shadow:3px 3px 0 var(--edge)}
+.arena{display:grid;gap:18px;grid-template-columns:minmax(0,240px) minmax(0,1fr) minmax(0,240px);margin-top:22px;align-items:start}
+.side{display:flex;flex-direction:column;gap:14px}
+@media(max-width:820px){.arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:-1}}
+.pl{border:2.5px solid var(--edge);border-radius:16px;background:var(--card);min-height:180px;box-shadow:var(--sh);overflow:hidden}
+.pl .hd{background:var(--c);color:#fff;padding:10px 14px;font-weight:700;font-size:16px;border-bottom:2.5px solid var(--edge);display:flex;justify-content:space-between;gap:8px}
+.pl .bd{padding:10px 14px 14px}
+.pl.sel{transform:translateY(-3px);box-shadow:4px 7px 0 var(--edge),0 0 0 4px var(--sun)}
+.pl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .bud{font-family:Bungee,sans-serif;font-size:clamp(32px,4vw,42px);color:var(--c);line-height:1.1}
+.pl ul{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.pl li{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-top:1.5px dashed var(--soft)}
+.pl li span:last-child{color:var(--c);white-space:nowrap;font-weight:700}
+/* etiket */
+.lot{position:relative;margin:34px auto 0;max-width:560px;background:var(--tag);border:3px solid var(--edge);box-shadow:6px 6px 0 var(--edge);padding:56px 26px 30px;text-align:center;min-height:250px;display:flex;flex-direction:column;justify-content:center;gap:8px;
+ border-radius:18px;transform:rotate(-1.2deg);animation:swing 3.2s ease-in-out infinite;transform-origin:50% 0}
+.lot:before{content:"";position:absolute;left:50%;top:20px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bg);border:3px solid var(--edge)}
+.lot:after{content:"";position:absolute;left:50%;top:-37px;width:3px;height:68px;margin-left:-1.5px;background:var(--edge)}
+@keyframes swing{50%{transform:rotate(1.2deg)}}
+.lot .q{font-family:Bungee,sans-serif;font-size:clamp(56px,10vw,88px);line-height:1;color:#ff5a36;-webkit-text-stroke:2px var(--edge)}
+.lot .nmx{font-family:Bungee,sans-serif;font-size:clamp(24px,4.2vw,38px);line-height:1.1}
+.lot .ht{font-size:clamp(17px,2.2vw,20px);font-weight:500}
+.lot .pen{position:absolute;right:14px;bottom:14px;min-height:40px;width:40px;padding:0;box-shadow:2px 2px 0 var(--edge)}
+.lot .badge{display:inline-block;margin:0 auto 4px;background:var(--c);color:#fff;border:2.5px solid var(--edge);border-radius:8px;padding:2px 12px;font-family:Bungee,sans-serif;font-size:15px;transform:rotate(-4deg)}
+.dots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 18px}
+.dots button{width:24px;height:24px;min-height:0;padding:0;border-radius:6px;background:var(--card);box-shadow:none;border-width:2px}
+.dots button.cur{background:var(--sun);transform:scale(1.15)}
+.dots button.sold{background:var(--c)}
+.bidbox{border:2.5px solid var(--edge);border-radius:16px;padding:14px;background:var(--card);box-shadow:var(--sh)}
+.bidbox .what{font-weight:700;margin-bottom:10px}
+.who{display:flex;gap:8px;flex-wrap:wrap}
+.who button.on{background:var(--c);color:#fff}
+.amt{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.amt .v{font-family:Bungee,sans-serif;font-size:24px}
+.amt input{width:96px;text-align:center;font-family:Bungee,sans-serif;font-size:22px}
+.amt button.sq{width:44px;padding:0;font-size:22px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--sun);color:var(--sunInk);border-top:3px solid var(--edge);z-index:4}
+.bar button{flex:none;white-space:nowrap}
+body.ingame nav{display:none}
+body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
+.nmb{background:none;border:0;box-shadow:none;color:inherit;font:inherit;font-weight:700;padding:0;min-height:0;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nmb:hover{transform:none;box-shadow:none;text-decoration:underline}
+.nmin{min-height:30px;padding:2px 6px;font-size:15px;border-radius:6px;width:100%;color:var(--ink)}
+.bar button{background:#fff;color:var(--sunInk)}.bar .pri{background:var(--sunInk);color:var(--sun)}
+@media(max-width:600px){
+ .bar{justify-content:flex-start;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .bar button{min-height:38px;padding:0 10px;font-size:13.5px;box-shadow:2px 2px 0 var(--edge)}
+ .gtop h1{font-size:22px}.gtop .muted{font-size:13px}.count{font-size:14px;padding:4px 8px}
+ .arena{gap:10px;margin-top:12px}
+ .lot{margin-top:28px;padding:40px 16px 20px;min-height:170px}
+ .lot .q{font-size:48px}.lot .nmx{font-size:24px}.lot .ht{font-size:16px}
+ .dots{margin:14px 0 10px;gap:6px}.dots button{width:20px;height:20px}
+ .bidbox{padding:10px}.amt{gap:6px}.amt input{width:72px}
+ .pl{min-height:0}.pl .hd{padding:8px 10px;font-size:14px}.pl .bd{padding:8px 10px 10px}.pl .bud{font-size:28px}.pl li{font-size:13px}
+ .modal{padding:8px}.box{padding:14px;max-height:92dvh}
+}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,8,14,.6);display:grid;place-items:center;padding:14px;z-index:10}
+.box{background:var(--card);border:3px solid var(--edge);border-radius:18px;padding:20px;width:min(660px,100%);max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:8px 8px 0 var(--edge)}
+.box h2{margin-bottom:6px}
+.res{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin-top:12px}
+.sheet{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.sheet td{border-top:1.5px dashed var(--soft);padding:7px 4px;vertical-align:top}.sheet td:first-child{color:var(--soft);width:2em}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h14l8 8v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff" stroke="#15121a" stroke-width="2.5"/><circle cx="20" cy="11" r="2.6" fill="#ffd23f" stroke="#15121a" stroke-width="2"/><path d="M9 18h11M9 23h7" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/></svg>MEZAT GECESİ</span>
+  <button id="modeBtn">Mod seç</button>
+  <span class="grow"></span>
+  <button id="settingsBtn" title="Ayarlar">⚙ Ayarlar</button>
+  <button id="backupBtn">Yedek</button>
+</nav>
+<main class="wrap">
+  <section id="home" class="hide">
+    <h1>Bu gece kim oynuyor?</h1>
+    <p class="muted" style="margin:8px 0 0">Bir mod seç. Üstteki mod düğmesinden istediğin zaman değiştirebilirsin.</p>
+    <div class="modes">
+      <button class="mode g" data-mode="genel"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="#ffd23f" stroke="#15121a" stroke-width="4"/><path d="M42 8v34l24 20" stroke="#15121a" stroke-width="4" fill="none"/><circle cx="30" cy="34" r="5" fill="#ff5a36"/><circle cx="52" cy="28" r="5" fill="#ff5a36"/><circle cx="40" cy="58" r="5" fill="#ff5a36"/></svg><b>Genel</b><span>Arkadaş ortamı: yemekler, futbolcular, ünlüler, ülkeler, diziler, filmler…</span></button>
+      <button class="mode u" data-mode="uni"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M6 32 42 14l36 18-36 18z" fill="#ffd23f" stroke="#15121a" stroke-width="4" stroke-linejoin="round"/><path d="M20 40v18c8 8 36 8 44 0V40" fill="#fff" stroke="#15121a" stroke-width="4"/><path d="M74 34v22" stroke="#15121a" stroke-width="4"/><circle cx="74" cy="60" r="5" fill="#ff5a36" stroke="#15121a" stroke-width="3"/></svg><b>Üniversite</b><span>Okulunuza özel paketler: bölümler, kampüs hayatı ve kendi eklediğiniz her şey.</span></button>
+    </div>
+    <div class="howbox">
+      <div><b>Mezat Gecesi nedir?</b> Arkadaş ortamında oynanan bir açık artırma oyunu. Her yarışmacının sınırlı bir bütçesi var; ekrana gelen maddeler için teklif verip en iyi seti toplamaya çalışırsınız.</div>
+      <button class="pri" id="howOpen">Oyun rehberini aç</button>
+    </div>
+    <div id="uniPick" class="hide" style="margin-top:28px">
+      <div class="row" style="justify-content:space-between"><h2>Hangi üniversite?</h2><button id="uniBack">← Geri</button></div>
+      <div class="unis" id="unis"></div>
+      <div class="uniadd"><input id="newUni" placeholder="Listede yoksa ekle (ör. Boğaziçi)" aria-label="Yeni üniversite adı"><button id="addUni">Ekle</button></div>
+    </div>
+  </section>
+  <section id="menu">
+    <div class="crumbs"><button id="backMode">← Mod seçimine dön</button><span class="muted" id="crumb"></span></div>
+    <p class="catlabel" id="catLabel">Kategori seç</p>
+    <div class="cats" id="tabs"></div>
+    <div class="resume hide" id="resume"><span id="resumeTxt"></span><button class="pri" id="resumeBtn">Oyuna devam et</button><button id="resumeDrop">Bırak</button></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><h1 id="tabTitle"></h1><p class="muted" id="tabDesc" style="margin:6px 0 0"></p></div>
+      <div class="row"><label class="chk" id="hideWrap"><input type="checkbox" id="hideNames"> Gizli oyun: isim yerine sadece ipucu</label><button id="editTab">Kategoriyi düzenle</button></div>
+    </div>
+    <div class="packs" id="packs"></div>
+  </section>
+
+  <section id="game" class="hide">
+    <div class="gtop">
+      <div><h1 id="gTitle"></h1><p class="muted" id="gSub" style="margin:6px 0 0"></p></div>
+      <div class="count" id="gCount"></div>
+    </div>
+    <div class="arena">
+      <div class="side" id="left"></div>
+      <div class="center">
+        <div class="lot" id="lot"></div>
+        <div class="dots" id="dots"></div>
+        <div class="bidbox">
+          <div class="what" id="what"></div>
+          <div class="who" id="who"></div>
+          <div class="amt">
+            <button class="sq" id="minus" aria-label="Azalt">−</button>
+            <input id="amt" type="number" inputmode="numeric" min="0" aria-label="Fiyat">
+            <span class="v">$</span>
+            <button class="sq" id="plus" aria-label="Arttır">+</button>
+            <button class="pri" id="sell">Sat</button>
+          </div>
+        </div>
+      </div>
+      <div class="side" id="right"></div>
+    </div>
+  </section>
+</main>
+<div class="bar hide" id="bar">
+  <button id="toMenu">← Menü</button>
+  <button id="undo">↶ Geri al</button>
+  <button id="shuffleBtn">Karıştır</button>
+  <button id="reset">Yeni oyun</button>
+  <button id="fullList">Tüm liste</button>
+  <button id="labels">Etiketler</button>
+  <button id="results">Sonuçlar</button>
+</div>
+<div class="modal hide" id="modal"><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#2e6bff','#ff5a36','#18b26b','#8f5cff'];
+const KEY='acikartirma-v2';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const P=(name,lines)=>({id:uid(),name,items:lines.map(l=>{const i=l.indexOf('|');return i<0?{n:l.trim(),h:''}:{n:l.slice(0,i).trim(),h:l.slice(i+1).trim()}})});
+
+const CONTENT_VER=25;
+const OLD_DEFAULTS=['Öğrenci Hayatı','Karışık Yıldızlar 1','Karışık Yıldızlar 2','Karışık Yıldızlar 3','Karışık Yıldızlar 4','Efsaneler ve Ortalamalar',"Süper Lig'e Uğrayanlar",'Premier Lig Hatırası','Gün Tabağı','Pizza Çeşitleri','Araba Markaları','İstanbul Üniversiteleri','Anadolu Üniversiteleri','YTÜ Bölümleri','Gün Tabağı: Tuzlular','Gün Tabağı: Tatlılar','Avrupa Ülkeleri','Asya Ülkeleri','Amerika ve Afrika','Kadın Türk Ünlüler','Erkek Türk Ünlüler','Şampiyonlar Ligi Kazananlar 1','Şampiyonlar Ligi Kazananlar 2','Şampiyonlar Ligi Kazanamayanlar','Premier Lig Kazananlar','Premier Lig Kazanamayanlar','Dünya Kupası Kazananlar','Dünya Kupası Kazanamayanlar','EURO Kazananlar','Ballon d\'Or Kazananlar','Süper Lig Şampiyonları','Süper Lig Kazanamayanlar','Avrupa\'daki Türkler'];
+const DEFAULT=()=>({ver:CONTENT_VER,unis:["YTÜ", "İTÜ", "Boğaziçi", "ODTÜ", "Bilkent", "Hacettepe", "Koç", "Sabancı"],tabs:[
+ {id:uid(),name:'Yemeğini İnşa Et',unit:'yemek',desc:'Herkes kendi menüsünü kurar; en iyi sofrayı kuran kazanır.',packs:[
+  P('Gün Tabağı',['Patatesli rulo börek','Islak kek','Zeytinyağlı biber dolma','Revani','Peynirli poğaça','Kuru pasta','Mozaik pasta','Mercimek köftesi','Un kurabiyesi','Paçanga böreği','Profiterol','Kısır','Şekerpare','Rus salatası','Magnolia','Haydari','Sade kek','Ispanaklı börek','Tiramisu','Sosisli milföy',"Su böreği","Fellah köftesi","Patates salatası","Humus","Muhammara","Çiğ köfte","Havuç tarator","Bulgur pilavı","Fırın makarna","Pastırmalı poğaça","Mısır ekmeği","Tuzlu kurabiye","Brownie","Cheesecake","Elmalı turta","Cevizli kek","Sütlaç","Yoğurtlu semizotu","Kabak mücver","Kıymalı börek"]),
+  P('Çorbalar',['Mercimek çorbası','Kelle paça','Ezogelin','Tarhana','İşkembe çorbası','Yayla çorbası','Domates çorbası','Mantar çorbası','Tavuk suyu çorba','Brokoli çorbası',"Düğün çorbası","Şehriye çorbası","Toyga çorbası","Mısır çorbası","Balık çorbası","Lebeniye","Kabak çorbası","Sebze çorbası","Erişte çorbası","Beyran","Patates çorbası","Bezelye çorbası","Kremalı tavuk çorbası","Yoğurtlu çorba"]),
+  P('Ana Yemekler',['İskender','Kuru fasulye','Karnıyarık','Adana kebap','Haşlama','Mantı','Hünkar beğendi','Ispanak yemeği','Etli nohut','Fırın tavuk','Izgara köfte','Bamya',"Lahmacun","Pide","Döner","Tas kebabı","Kuzu tandır","Taze fasulye","Pırasa","Kabak dolma","Hamsi tava","Musakka","Patlıcan kebabı","Tavuk şiş","İçli köfte","Beyti","Ali Nazik","Türlü","Lahana sarması","Nohutlu pilav","Zeytinyağlı kereviz","Tavuk döner"]),
+  P('Kahvaltılıklar',['Menemen','Haşlanmış yumurta','Sucuklu yumurta','Bal-kaymak','Beyaz peynir','Simit','Siyah zeytin','Pişi','Kaşar peyniri','Domates-salatalık','Sigara böreği','Reçel',"Gözleme","Sahanda yumurta","Kavurma","Pastırmalı yumurta","Tahin-pekmez","Acuka","Peynirli omlet","Krep","Lor peyniri","Yeşil zeytin","Tereyağı","Fındık ezmesi","Kızarmış ekmek","Kuymak","Patates kızartması","Sucuk","Çökelek","Kaymak"]),
+  P('Pizzalar',['Margarita','Sucuklu','Karışık','Ananaslı (Hawaii)','Pepperoni','Ton balıklı','Dört peynirli','Mantarlı','Barbekü soslu tavuklu','Vejetaryen','Kavurmalı','Mısırlı',"Pastırmalı","Füme etli","Akdeniz","Tavuklu","Acılı (Diavola)","Quattro Stagioni","Calzone","Napoli","Sosisli","Ispanaklı","Patlıcanlı","Kıymalı","Mexicano","Hamburger pizza","Bol peynirli ince hamur","Ketçaplı mısırlı"]),
+  P('Tatlılar',['Baklava','Sütlaç','Künefe','Aşure','Kazandibi','Lokma','Trileçe','Tavuk göğsü','Kadayıf','Güllaç',"Kalburabastı","Revani","Şekerpare","Tulumba","Kemalpaşa","Profiterol","Supangle","Muhallebi","İrmik helvası","Un helvası","Katmer","Höşmerim","Sütlü nuriye","Ayva tatlısı","Kabak tatlısı","Keşkül","Fırın sütlaç"]),
+  P('İçecekler',['Ayran','Çay','Türk kahvesi','Şalgam','Kola','Limonata','Boza','Maden suyu','Salep','Vişne suyu',"Gazoz","Soğuk çay","Enerji içeceği","Portakal suyu","Smoothie","Frappe","Latte","Filtre kahve","Bitki çayı","Su","Karadut şerbeti","Limonlu soda","Tonik","Sıcak çikolata","Kefir","Hardaliye","Ihlamur","Milkshake"])]},
+ {id:uid(),name:'Futbol',unit:'futbolcu',desc:'Her futbolcunun bir ipucu var. İstersen Gizli oyun ile sadece ipucu gösterilir, isim satıştan sonra açılır.',packs:[
+  P('Futbolcular',[
+   "Drogba | 2012 finalinde uzatmaya götüren golü ve son penaltıyı attı",
+   "Ryan Bertrand | Şampiyonlar Ligi'ndeki ilk maçına finalde ilk 11'de çıktı",
+   "Kaká | Kupayı kazandığı yıl Ballon d'Or'u da aldı",
+   "Dudek | İstanbul finalinde penaltılarda kalede dans ederek rakibi şaşırttı",
+   "Solskjær | 1999 finalinde uzatmada galibiyet golünü attı, yıllar sonra aynı takımı çalıştırdı",
+   "Origi | Finalde yedek kulübesinden gelip kupayı garantileyen golü attı",
+   "Xabi Alonso | 2005 finalinde kurtarılan penaltısının dönüşünden golü attı",
+   "Kuffour | 1999 finalini kaybedince sahada yumruklarıyla yere vurup ağladı, iki yıl sonra kupayı kaldırdı",
+   "Bale | 2018 finalinde yedekten girip rövaşata golü attı",
+   "Luis García | 2005 yarı finalinde Chelsea'ye tartışmalı 'hayalet gol' attı",
+   "Belletti | 2006 finalinde yedekten girip galibiyet golünü atan sağ bek",
+   "Robben | 2013 finalinde Dortmund'a 89. dakikada galibiyet golünü attı",
+   "Fabinho | Monaco'dan gelip kupayı kazandı, sonra Suudi Arabistan'a gitti",
+   "Van der Sar | 2008 finalinde Moskova'da Anelka'nın penaltısını kurtardı",
+   "Coman | 2020 finalinde altyapısından çıktığı takıma galibiyet golünü attı",
+   "Lucas Vázquez | Kanattan sağ beke çekilip yıllarca Real Madrid'de oynadı",
+   "Ronaldinho | Barcelona'yla 2006'da kazandı, Bernabéu'da ayakta alkışlandı",
+   "Mandžukić | Dünya Kupası finalinde kendi kalesine gol atan ilk oyuncu oldu",
+   "Rodri | 2023 finalinde Inter'e galibiyet golünü attı",
+   "Carvajal | Real Madrid'le altı kez bu kupayı kaldırdı",
+   "Buffon | Üç finale çıktı, üçünü de kaybetti",
+   "Andy Carroll | Liverpool'a rekor bonservisle gelen uzun boylu İngiliz forvet",
+   "Zlatan | İngiltere'ye 30 metreden rövaşata golü atan İsveçli",
+   "Nedvěd | 2003 finalini sarı kart cezası yüzünden kaçırdı",
+   "Lingard | Manchester United altyapısından çıktı, kariyerine Güney Kore'de devam etti",
+   "Ronaldo Nazário | İki Dünya Kupası kazandı ama bu kupayı hiç alamadı",
+   "Totti | Tüm kariyerini Roma'da geçirdi",
+   "Forlán | 2010 Dünya Kupası'nın en iyi oyuncusu seçilen Uruguaylı",
+   "Ballack | Önce Leverkusen'le, sonra Chelsea'yle finali kaybetti",
+   "Bergkamp | Uçak korkusu yüzünden bazı deplasmanlara gidemeyen Hollandalı",
+   "Vardy | Alt liglerden gelip Leicester'la şampiyon oldu",
+   "Drinkwater | Leicester'la şampiyon olup Chelsea'ye gitti, orada neredeyse hiç oynamadı",
+   "Cantona | Tribündeki taraftara uçan tekme attı",
+   "Phil Jones | Maç içindeki yüz ifadeleriyle internette meme oldu",
+   "Mahrez | Leicester'la mucize şampiyonluğu yaşayıp Manchester City'ye geçen Cezayirli",
+   "Park Ji-sung | 'Üç ciğerli' lakaplı Güney Koreli orta saha",
+   "Agüero | 2012'de son saniyede attığı golle şampiyonluğu getirdi",
+   "Clichy | Yenilmezler sezonunda genç bir sol bekti, sonra Başakşehir'de oynadı",
+   "Kanté | İki farklı takımla üst üste iki yıl şampiyon olan Fransız orta saha",
+   "Henry | Arsenal'in tüm zamanların en golcüsü",
+   "Gerrard | 2014'te Chelsea maçında kayması şampiyonluğa mal oldu",
+   "Heskey | Owen'ın forvet ortağıydı, az gol atmasıyla bilinir",
+   "Kane | Tottenham'ın tüm zamanların en golcüsü",
+   "Le Tissier | Tüm kariyerini Southampton'da geçiren penaltı ustası",
+   "Crouch | 2 metrelik boyu ve robot dansıyla bilinen forvet",
+   "Suárez | 31 golle gol kralı olduğu sezon şampiyonluğu kıl payı kaçırdı",
+   "Barton | Saha içi ve dışı kavgalarıyla ünlü İngiliz orta saha",
+   "Torres | Atlético'dan Liverpool'a gelip ilk sezonunda 24 lig golü attı",
+   "Zaha | Crystal Palace efsanesi, sonra Galatasaray'a geldi",
+   "Götze | 2014 finalinde uzatmada galibiyet golünü attı",
+   "Adil Rami | Turnuvada hiç oynamadan kupayı kazanan Fransız stoper",
+   "Cannavaro | Kupayı kaldırdığı yıl Ballon d'Or'u da alan stoper",
+   "Großkreutz | Kupayı tek dakika oynamadan kazanan Dortmund'lu",
+   "Materazzi | Finalde hem gol attı hem de kafa yedi",
+   "Cafu | İki kez kazandı, ikincisinde kupayı kaptan olarak kaldırdı",
+   "Emiliano Martínez | 2022 finalinin son saniyelerinde Kolo Muani'nin şutunu kurtardı",
+   "Mertesacker | Uzun boylu Alman stoper, sonra Arsenal kaptanı oldu",
+   "Iniesta | 2010 finalinde uzatmada kupayı getiren golü attı",
+   "Giroud | Turnuvada hiç gol atmadan kupayı kazanan forvet",
+   "Cruyff | 1974 finalini kaybeden Hollandalı efsane",
+   "Asamoah Gyan | 2010'da Uruguay'a karşı son dakika penaltısını kaçırdı",
+   "Baggio | 1994 finalinde son penaltıyı kaçırdı",
+   "Walcott | 17 yaşında Dünya Kupası kadrosuna seçilip hiç oynamadı",
+   "Maldini | Tüm kariyerini Milan'da geçirdi, 1994 finalini kaybetti",
+   "Rüştü | 2002'de Türkiye'yle dünya üçüncüsü oldu",
+   "Puskás | 1954 finalini kaybeden Macar efsane",
+   "Hagi | Romanya'nın 10 numarası, Galatasaray'la UEFA Kupası kazandı",
+   "George Best | Kuzey İrlandalı olduğu için hiç Dünya Kupası'nda oynayamadı",
+   "Eusébio | 1966 Dünya Kupası'nda gol kralı oldu",
+   "Charisteas | 2004 finalinde Portekiz'e kafayla galibiyet golünü attı",
+   "Xavi | 2008'de turnuvanın en iyi oyuncusu seçildi",
+   "Éder | 2016 finalinde uzatmada uzaktan galibiyet golünü attı",
+   "Bernardeschi | Kupayı kazandıktan sonra Kanada'da Toronto'ya gitti",
+   "Lamine Yamal | Kupayı 17 yaşında kaldırdı",
+   "Bonucci | Finalde gol attı, kariyerinin sonunda Fenerbahçe'ye geldi",
+   "Zagorakis | 2004'te turnuvanın en iyi oyuncusu seçilen Yunan kaptan",
+   "Donnarumma | 2020'de turnuvanın en iyi oyuncusu seçilen kaleci",
+   "Nico Williams | 2024 finalinde İngiltere'ye gol attı",
+   "Weah | Futbolu bıraktıktan sonra ülkesinin devlet başkanı oldu",
+   "Owen | 2001'de kazanan, Liverpool'dan Real Madrid'e giden İngiliz",
+   "Dembélé | Barcelona'da sakatlıklarla boğuştu, PSG'de bu ödülü kazandı",
+   "Shevchenko | 2004'te Milan formasıyla kazanan Ukraynalı",
+   "Rivaldo | 1999'da Barcelona formasıyla kazanan Brezilyalı",
+   "Benzema | 2022'de kazandı, sonra Suudi Arabistan'a gitti",
+   "Modrić | 2018'de kazanan Hırvat orta saha",
+   "Sneijder | Galatasaray'la şampiyon olan, Inter'le üçlü kupa kazanmış Hollandalı",
+   "Ndombele | Tottenham'ın rekor transferiydi, Galatasaray'a kiralanıp şampiyon oldu",
+   "Alex | Fenerbahçe'nin kaptanlığını yapan Brezilyalı 10 numara",
+   "Cenk Tosun | Beşiktaş'la şampiyon olup Everton'a gitti",
+   "Van Hooijdonk | Fenerbahçe'nin frikik ustası Hollandalı forvet",
+   "Quaresma | Trivela ustası, Beşiktaş'la üst üste iki kez şampiyon oldu",
+   "Moussa Sow | Fenerbahçe'yle şampiyon olan Senegalli forvet",
+   "Icardi | Galatasaray'la şampiyon olan Arjantinli golcü",
+   "Kerem Aktürkoğlu | Galatasaray'la şampiyon olup Benfica'ya giden kanat",
+   "Özil | Fenerbahçe ve Başakşehir'de oynadı, şampiyon olamadı",
+   "Dele Alli | Beşiktaş'a kiralandı, şampiyon olamadı",
+   "Podolski | Galatasaray'da oynayan Dünya Kupası şampiyonu Alman",
+   "Eto'o | Antalyaspor ve Konyaspor dahil üç Türk takımında oynadı",
+   "Nani | Fenerbahçe'de bir sezon oynayan Portekizli kanat",
+   "Immobile | Lazio'nun rekor golcüsü, Beşiktaş'ta oynadı",
+   "Falcao | 'Kaplan' lakaplı Kolombiyalı, Galatasaray'da oynadı",
+   "Adebayor | Başakşehir'de oynayan Togolu forvet",
+   "Van Persie | Fenerbahçe'de iki sezon oynayan Hollandalı",
+   "Džeko | Fenerbahçe'de oynayan Bosnalı forvet",
+   "Arda Turan | Atlético'dan Barcelona'ya geçti",
+   "Emre Mor | Dortmund'a transfer olup tutunamadı, sonra Celta Vigo'ya gitti",
+   "Hamit Altıntop | Tarihteki ilk Puskás Ödülü'nü kazandı",
+   "Tuncay | Premier Lig'de Middlesbrough ve Stoke'ta oynadı",
+   "Çalhanoğlu | Milan'dan ezeli rakip Inter'e geçti",
+   "Kenan Yıldız | Juventus'ta 10 numara giyen genç",
+   "Nihat | Real Sociedad'da oynadı, Euro 2008'de Çekya'ya iki gol attı",
+   "Ferdi Kadıoğlu | Fenerbahçe'den Brighton'a transfer olan sol bek",
+   "Emre Belözoğlu | Inter ve Newcastle'da oynadı, sonra Fenerbahçe kaptanı oldu",
+   "Arda Güler | Fenerbahçe'den Real Madrid'e transfer olan genç"])]},
+ {id:uid(),name:'Ünlüler',unit:'ünlü',desc:'Büyük yıldızların arasında daha az bilinenler de var. Gizli oyun ile sadece ipucu gösterebilirsin.',packs:[
+  P('Türk Ünlüler',[
+   "Sezen Aksu | Minik Serçe lakaplı şarkıcı ve söz yazarı",
+   "Tarkan | Şımarık şarkısıyla dünyaca ünlenen pop yıldızı",
+   "Tülin Şahin | 90'ların mankeni, sonra sunuculuğa geçti",
+   "Hakan Peker | 90'larda Karam şarkısıyla ünlenen şarkıcı",
+   "Hande Erçel | Sen Çal Kapımı dizisinin başrol oyuncusu",
+   "Cem Yılmaz | G.O.R.A. filmini yazıp oynayan komedyen",
+   "Pınar Altuğ | Ayrılsak da Beraberiz dizisinde oynayan oyuncu",
+   "Oğuzhan Koç | Güldür Güldür oyuncusu olarak tanınan şarkıcı",
+   "Ajda Pekkan | Süperstar lakaplı şarkıcı",
+   "Acun Ilıcalı | Survivor'ı Türkiye'ye getiren yapımcı",
+   "Seda Sayan | Gündüz kuşağı programlarıyla bilinen sunucu ve şarkıcı",
+   "Mustafa Sandal | Araba şarkısıyla bilinen pop şarkıcısı",
+   "Hadise | 2009'da Eurovision'da Türkiye'yi temsil etti",
+   "Haluk Levent | Bir yardım derneği kuran rock şarkıcısı",
+   "Demet Akalın | Çalkala şarkısıyla bilinen pop şarkıcısı",
+   "Ata Demirer | Eyyvah Eyvah filmlerinin yıldızı",
+   "Bergüzar Korel | Binbir Gece dizisinin Şehrazat'ı",
+   "Şahan Gökbakar | Recep İvedik karakterini canlandıran komedyen",
+   "Sibel Can | Hem şarkıcı hem eski bir dansöz",
+   "Murat Boz | Janti şarkısıyla bilinen pop şarkıcısı",
+   "Gülşen | Bangır Bangır şarkısıyla bilinen pop şarkıcısı","Kenan Doğulu | Gelinim Olur musun şarkısıyla bilinen pop şarkıcısı","Sertab Erener | 2003'te Eurovision'u kazanan şarkıcı","Mabel Matiz | Antidepresan şarkısıyla bilinen şarkıcı","Yılmaz Erdoğan | Vizontele filmini yazıp yöneten oyuncu","Okan Bayülgen | Disko Kralı programıyla bilinen sunucu","Nil Karaibrahimgil | Bu mudur şarkısıyla bilinen şarkıcı","Beyazıt Öztürk | Beyaz Show'un sunucusu","Müge Anlı | Kayıp aramalarıyla bilinen gündüz programı sunucusu","İbrahim Tatlıses | İmparator lakaplı şarkıcı","Ceza | Hızlı rap yapmasıyla bilinen rapçi","Ezhel | Geceler şarkısıyla bilinen rapçi","Mehmet Ali Erbil | Çarkıfelek'in sunucusu","Bülent Ersoy | Diva lakaplı şarkıcı","Demet Evgar | 1 Kadın 1 Erkek dizisinin oyuncusu","Zeynep Bastık | Lan şarkısıyla bilinen şarkıcı","Aleyna Tilki | Cevapsız Çınlama şarkısıyla 16 yaşında ünlenen şarkıcı","Cem Adrian | Hem çok kalın hem çok ince sesiyle bilinen şarkıcı"]),
+  P('YouTuberlar',[
+   "Enes Batur | En çok aboneye sahip Türk YouTuber'larından, sinema filmi de çekti",
+   "Duygu Özaslan | Türkiye'nin ilk kadın YouTuber'larından",
+   "Danla Bilic | Makyaj videolarıyla ünlenen YouTuber",
+   "Reynmen | YouTube'dan müziğe geçti, Ela şarkısıyla patladı",
+   "Berkcan Güven | Şaka ve sosyal deney videolarıyla bilinen YouTuber",
+   "Ruhi Çenet | Belgesel tadında gezi videoları çeken YouTuber",
+   "Kafalar | Kendi sinema filmini de çeken skeç ekibi",
+   "Barış Özcan | Bilim ve teknolojiyi sade bir dille anlatan YouTuber",
+   "Pqueen | En çok takip edilen kadın Twitch yayıncılarından",
+   "Jahrein | Oyun ve gündem yayınlarıyla bilinen yayıncı","Orkun Işıtmak | Oyun videolarıyla tanınan, en çok aboneli Türk YouTuber'larından","Burak Oyunda | Oyun ve vlog içerikleriyle bilinen YouTuber","Elraenn | Tepki yayınlarıyla bilinen yayıncı","Mithrain | Oyun yayınlarıyla bilinen yayıncı"]),
+  P('Kadın Türk Güzeller',[
+   "Azra Akın | 2002'de Dünya Güzeli seçildi",
+   "Elçin Sangu | Kiralık Aşk dizisinin başrol oyuncusu",
+   "Tuba Büyüküstün | Asi dizisinin başrol oyuncusu",
+   "Çağla Şikel | Eski manken, televizyon sunucusu",
+   "Beren Saat | Aşk-ı Memnu'nun Bihter'i",
+   "Fahriye Evcen | Yaprak Dökümü'nün Necla'sı",
+   "Meryem Uzerli | Muhteşem Yüzyıl'ın Hürrem Sultan'ı",
+   "Demet Özdemir | Erkenci Kuş dizisinin başrol oyuncusu",
+   "Neslihan Atagül | Kara Sevda'nın Nihan'ı",
+   "Serenay Sarıkaya | Medcezir'in Mira'sı","Özge Gürel | Kiraz Mevsimi dizisinin başrol oyuncusu","Hazal Kaya | Aşk-ı Memnu'nun Nihal'i","Pınar Deniz | Yargı dizisinin Ceylin'i","Afra Saraçoğlu | Yalı Çapkını'nın Seyran'ı","Ebru Şahin | Hercai dizisinin Reyyan'ı","Hande Erçel | Sen Çal Kapımı'nın Eda'sı"]),
+  P('Erkek Türk Yakışıklılar',[
+   "Kıvanç Tatlıtuğ | Aşk-ı Memnu'nun Behlül'ü",
+   "Burak Deniz | Aşk Laftan Anlamaz'ın Murat'ı",
+   "Çağatay Ulusoy | Medcezir'in Yaman'ı",
+   "Halit Ergenç | Muhteşem Yüzyıl'ın Kanuni Sultan Süleyman'ı",
+   "Kerem Bürsin | Sen Çal Kapımı'nın Serkan Bolat'ı",
+   "Burak Özçivit | Kuruluş Osman'ın Osman Bey'i",
+   "Barış Arduç | Kiralık Aşk'ın Ömer'i",
+   "Engin Akyürek | Kara Para Aşk'ın başrol oyuncusu",
+   "Kenan İmirzalıoğlu | Ezel dizisinin başrol oyuncusu",
+   "Can Yaman | Erkenci Kuş'un Can Divit'i",
+   "Aras Bulut İynemli | Çukur'un Yamaç'ı","Kaan Urgancıoğlu | Yargı dizisinin Ilgaz'ı","Mert Ramazan Demir | Yalı Çapkını'nın Ferit'i","Akın Akınözü | Hercai'nin Miran'ı","Tolga Sarıtaş | Söz dizisinin başrol oyuncusu"])]},
+ {id:uid(),name:'Ülkeler',unit:'ülke',desc:'Herkes 5 ülke toplar. Gizli oyun ile sadece ipucu gösterebilirsin.',packs:[
+  P('Ülkeler',[
+   "İsviçre | Saatleri, çikolatası ve tarafsızlığıyla bilinir",
+   "Moldova | Başkenti Kişinev",
+   "İtalya | Haritada çizmeye benzeyen ülke",
+   "Arnavutluk | Başkenti Tiran",
+   "Norveç | Fiyortlarıyla ünlü İskandinav ülkesi",
+   "Belarus | Başkenti Minsk",
+   "Hollanda | Lale ve yel değirmenleriyle bilinir",
+   "Kuzey Makedonya | Başkenti Üsküp",
+   "Danimarka | LEGO'nun doğduğu ülke",
+   "Lihtenştayn | İsviçre ile Avusturya arasındaki minik prenslik",
+   "Bulgaristan | Başkenti Sofya, Türkiye'nin komşusu",
+   "İspanya | Flamenko ve paellanın ülkesi",
+   "Japonya | Sushi ve kiraz çiçekleriyle bilinir",
+   "Tacikistan | Başkenti Duşanbe",
+   "Güney Kore | K-pop'un çıktığı ülke",
+   "Moğolistan | Cengiz Han'ın ülkesi",
+   "Singapur | Tek şehirden oluşan, çok temiz bir ülke",
+   "Laos | Denize kıyısı olmayan Güneydoğu Asya ülkesi",
+   "Maldivler | Su üstü bungalovlarıyla ünlü ada ülkesi",
+   "Türkmenistan | Başkenti Aşkabat, beyaz mermer binalarıyla bilinir",
+   "Birleşik Arap Emirlikleri | Dünyanın en yüksek binası burada",
+   "Bhutan | Kalkınmayı mutluluk endeksiyle ölçen dağ krallığı",
+   "Kanada | Bayrağında akçaağaç yaprağı var",
+   "Çad | Adını bir gölden alan Orta Afrika ülkesi",
+   "Brezilya | En çok Dünya Kupası kazanan ülke",
+   "Paraguay | Güney Amerika'da denize kıyısı olmayan iki ülkeden biri",
+   "Mısır | Piramitlerin ülkesi",
+   "Burkina Faso | Başkenti Vagadugu",
+   "Arjantin | Tangonun doğduğu ülke",
+   "Haiti | Dominik Cumhuriyeti'yle aynı adayı paylaşır",
+   "Kosta Rika | Ordusu olmayan Orta Amerika ülkesi",
+   "Madagaskar | Lemurlarıyla ünlü dev ada",
+   "Fas | 2022 Dünya Kupası'nda yarı final oynayan Afrika ülkesi"])]},
+ {id:uid(),name:'Üniversiteler',unit:'üniversite',desc:'Türkiye üniversiteleri: en iyi okulları kim toplayacak?',packs:[
+  P('Türkiye\'deki Üniversiteler',[
+   "Boğaziçi | Bebek'te, Robert Kolej'den doğan üniversite",
+   "İstanbul Gelişim Üniversitesi | Avcılar'daki vakıf üniversitesi",
+   "İTÜ | Türkiye'nin ilk teknik üniversitesi, sembolü arı",
+   "Beykent Üniversitesi | Ayazağa ve Beylikdüzü'nde kampüsü olan vakıf üniversitesi",
+   "Yıldız Teknik | Davutpaşa ve Beşiktaş'ta kampüsü olan teknik üniversite",
+   "Koç Üniversitesi | Sarıyer Rumelifeneri'ndeki vakıf üniversitesi",
+   "İstanbul Aydın Üniversitesi | Florya'daki vakıf üniversitesi",
+   "Galatasaray Üniversitesi | Ortaköy'de Boğaz kıyısında, Fransızca eğitim veriyor",
+   "Nişantaşı Üniversitesi | Maslak'ta kampüsü olan vakıf üniversitesi",
+   "Sabancı Üniversitesi | Tuzla'daki vakıf üniversitesi",
+   "Marmara Üniversitesi | Göztepe kampüsüyle bilinen köklü devlet üniversitesi",
+   "ODTÜ | Ankara'da, ormanıyla ünlü kampüsü olan teknik üniversite",
+   "Bozok Üniversitesi | Yozgat'taki devlet üniversitesi",
+   "Bilkent | Türkiye'nin ilk vakıf üniversitesi",
+   "Ardahan Üniversitesi | Gürcistan sınırına yakın bir ildeki üniversite",
+   "Hacettepe | Tıp fakültesiyle ünlü Ankara üniversitesi",
+   "Ege Üniversitesi | İzmir Bornova'daki köklü devlet üniversitesi",
+   "Iğdır Üniversitesi | Türkiye'nin en doğusundaki illerden birinde",
+   "Dokuz Eylül | Adını İzmir'in kurtuluş gününden alan üniversite",
+   "Karadeniz Teknik | Trabzon'daki teknik üniversite",
+   "Atatürk Üniversitesi | Erzurum'daki köklü devlet üniversitesi",
+   "Bursa Uludağ Üniversitesi | Adını şehrin dağından alan üniversite","İstanbul Üniversitesi | Beyazıt'taki tarihi kapısıyla bilinen köklü devlet üniversitesi","Mimar Sinan Güzel Sanatlar Üniversitesi | Fındıklı'da, Boğaz kıyısındaki sanat üniversitesi","Özyeğin Üniversitesi | Çekmeköy'deki vakıf üniversitesi","Bahçeşehir Üniversitesi | Beşiktaş sahilindeki vakıf üniversitesi","Yeditepe Üniversitesi | Ataşehir Kayışdağı'ndaki vakıf üniversitesi","İstanbul Bilgi Üniversitesi | santralistanbul kampüsüyle bilinen vakıf üniversitesi","Kadir Has Üniversitesi | Cibali'de eski bir tütün fabrikası binasındaki vakıf üniversitesi","Medipol Üniversitesi | Sağlık alanıyla bilinen İstanbul'daki vakıf üniversitesi","Üsküdar Üniversitesi | Psikoloji ve sağlık bölümleriyle bilinen vakıf üniversitesi","Okan Üniversitesi | Tuzla'daki vakıf üniversitesi","Maltepe Üniversitesi | Maltepe'deki vakıf üniversitesi","Piri Reis Üniversitesi | Denizcilik alanında uzmanlaşmış Tuzla'daki vakıf üniversitesi","Türk-Alman Üniversitesi | Beykoz'daki, Almanya ile birlikte kurulan devlet üniversitesi","İstanbul Medeniyet Üniversitesi | Göztepe'deki devlet üniversitesi","Sağlık Bilimleri Üniversitesi | Sadece sağlık alanında eğitim veren devlet üniversitesi","Ankara Üniversitesi | Dil ve Tarih-Coğrafya Fakültesi'yle bilinen köklü devlet üniversitesi","Gazi Üniversitesi | Ankara Beşevler'deki köklü devlet üniversitesi","Ankara Yıldırım Beyazıt Üniversitesi | Ankara'daki genç devlet üniversitesi","TOBB ETÜ | Ankara Söğütözü'ndeki, üç dönemli sistemiyle bilinen vakıf üniversitesi","Başkent Üniversitesi | Ankara Bağlıca'daki vakıf üniversitesi","Çankaya Üniversitesi | Ankara'daki vakıf üniversitesi","Atılım Üniversitesi | Ankara İncek'teki vakıf üniversitesi","İzmir Yüksek Teknoloji Enstitüsü | Urla'daki teknik devlet üniversitesi","İzmir Ekonomi Üniversitesi | Balçova'daki vakıf üniversitesi","Yaşar Üniversitesi | Bornova'daki vakıf üniversitesi","Anadolu Üniversitesi | Açıköğretimiyle bilinen Eskişehir'deki devlet üniversitesi","Eskişehir Osmangazi Üniversitesi | Eskişehir'deki devlet üniversitesi","Eskişehir Teknik Üniversitesi | Anadolu Üniversitesi'nden ayrılarak kurulan teknik üniversite","Selçuk Üniversitesi | Konya'daki köklü devlet üniversitesi","Erciyes Üniversitesi | Kayseri'deki devlet üniversitesi","Çukurova Üniversitesi | Adana'daki, geniş kampüsüyle bilinen devlet üniversitesi","Akdeniz Üniversitesi | Antalya'daki devlet üniversitesi","Pamukkale Üniversitesi | Denizli'deki devlet üniversitesi","Ondokuz Mayıs Üniversitesi | Samsun'daki, adını 19 Mayıs'tan alan devlet üniversitesi","Sakarya Üniversitesi | Sakarya Esentepe'deki devlet üniversitesi","Kocaeli Üniversitesi | Umuttepe kampüsüyle bilinen devlet üniversitesi","Gebze Teknik Üniversitesi | Kocaeli'deki teknik devlet üniversitesi","Trakya Üniversitesi | Edirne'deki devlet üniversitesi","Çanakkale Onsekiz Mart Üniversitesi | Çanakkale'deki devlet üniversitesi","Fırat Üniversitesi | Elazığ'daki devlet üniversitesi","Dicle Üniversitesi | Diyarbakır'daki devlet üniversitesi","Gaziantep Üniversitesi | Gaziantep'teki devlet üniversitesi","Mersin Üniversitesi | Mersin'deki devlet üniversitesi","İnönü Üniversitesi | Malatya'daki devlet üniversitesi","Sivas Cumhuriyet Üniversitesi | Sivas'taki devlet üniversitesi","Van Yüzüncü Yıl Üniversitesi | Van'daki devlet üniversitesi","Kastamonu Üniversitesi | Kastamonu'daki devlet üniversitesi","Hakkari Üniversitesi | Türkiye'nin güneydoğu ucundaki ilde bulunan devlet üniversitesi","Bayburt Üniversitesi | Türkiye'nin en az nüfuslu illerinden birindeki devlet üniversitesi","Kilis 7 Aralık Üniversitesi | Suriye sınırındaki bir ilde bulunan devlet üniversitesi","Muş Alparslan Üniversitesi | Muş'taki devlet üniversitesi","Ağrı İbrahim Çeçen Üniversitesi | Ağrı Dağı'nın bulunduğu ildeki devlet üniversitesi"])]},
+ {id:uid(),name:"YTÜ",scope:"YTÜ",unit:'madde',desc:"Yıldız Teknik Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("YTÜ Fakülteleri",["Elektrik-Elektronik Fakültesi", "Makine Fakültesi", "İnşaat Fakültesi", "Kimya-Metalurji Fakültesi", "Fen-Edebiyat Fakültesi", "Mimarlık Fakültesi", "İktisadi ve İdari Bilimler Fakültesi", "Eğitim Fakültesi", "Gemi İnşaatı ve Denizcilik Fakültesi", "Sanat ve Tasarım Fakültesi"]),{u:"fakülte"}),
+  Object.assign(P("YTÜ Bölümleri",["Bilgisayar Mühendisliği", "Harita Mühendisliği", "Elektrik Mühendisliği", "Türk Dili ve Edebiyatı", "Elektronik ve Haberleşme Mühendisliği", "Gıda Mühendisliği", "Kontrol ve Otomasyon Mühendisliği", "Fizik", "Makine Mühendisliği", "Gemi İnşaatı ve Gemi Makineleri Mühendisliği", "Endüstri Mühendisliği", "Çevre Mühendisliği", "Mekatronik Mühendisliği", "İstatistik", "İnşaat Mühendisliği", "Metalurji ve Malzeme Mühendisliği", "Mimarlık", "Matematik Mühendisliği", "Kimya Mühendisliği", "Şehir ve Bölge Planlama", "Biyomühendislik", "Matematik", "Moleküler Biyoloji ve Genetik", "İktisat", "İşletme", "Siyaset Bilimi ve Uluslararası İlişkiler", "İletişim ve Tasarım", "Bilgisayar ve Öğretim Teknolojileri Eğitimi", "Yapay Zeka ve Veri Mühendisliği", "Biyomedikal Mühendisliği", "Gemi Makineleri İşletme Mühendisliği", "Kültür Varlıklarını Koruma ve Onarım", "Kimya", "Batı Dilleri ve Edebiyatı", "Yabancı Diller Eğitimi"]),{u:"bölüm"}),
+  Object.assign(P("YTÜ Mekanları",["Yıldız kafe", "Büyük ev", "Lets coffee", "Hokka", "Kayıntı", "21Co", "Route95", "Mastori", "Astera", "İİBF kafe", "Hazırlık kafe"]),{u:"mekan"})]},
+ {id:uid(),name:"İTÜ",scope:"İTÜ",unit:'madde',desc:"İstanbul Teknik Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("İTÜ Fakülteleri",["İnşaat Fakültesi", "Mimarlık Fakültesi", "Makina Fakültesi", "Elektrik-Elektronik Fakültesi", "Maden Fakültesi", "Kimya-Metalurji Fakültesi", "İşletme Fakültesi", "Gemi İnşaatı ve Deniz Bilimleri Fakültesi", "Fen-Edebiyat Fakültesi", "Uçak ve Uzay Bilimleri Fakültesi", "Denizcilik Fakültesi", "Tekstil Teknolojileri ve Tasarımı Fakültesi", "Bilgisayar ve Bilişim Fakültesi"]),{u:"fakülte"}),
+  Object.assign(P("İTÜ Bölümleri",["Bilgisayar Mühendisliği", "Cevher Hazırlama Mühendisliği", "Uçak Mühendisliği", "Mimarlık", "Tekstil Mühendisliği", "Elektrik Mühendisliği", "Jeofizik Mühendisliği", "Yapay Zeka ve Veri Mühendisliği", "İnşaat Mühendisliği", "Deniz Ulaştırma İşletme Mühendisliği", "Endüstri Mühendisliği", "Peyzaj Mimarlığı", "Uzay Mühendisliği", "Gıda Mühendisliği", "Makina Mühendisliği", "İklim Bilimi ve Meteoroloji Mühendisliği", "Elektronik ve Haberleşme Mühendisliği", "Geomatik Mühendisliği", "Endüstriyel Tasarım", "Siber Güvenlik Mühendisliği", "Maden Mühendisliği", "Kimya Mühendisliği", "İşletme Mühendisliği", "Sosyoloji", "Petrol ve Doğalgaz Mühendisliği", "Matematik Mühendisliği", "Gemi İnşaatı ve Gemi Makineleri Mühendisliği", "Fizik Mühendisliği", "İç Mimarlık", "Moleküler Biyoloji ve Genetik", "Ekonomi", "Robotik ve Otonom Sistemler Mühendisliği"]),{u:"bölüm"}),
+  Object.assign(P("İTÜ Mekanları",["Fanfan Cafe", "Selfiş Sütiş", "İTÜ Gölet Kafe", "Jr. Bee", "Dolunay Cafe", "Aslı Börek", "Simmit", "Vadi Cafe", "İTÜ Arı Mola", "Kovan Cafe", "75. Yıl yemekhanesi", "Arı Kapısı sabah çorbası"]),{u:"mekan"})]},
+ {id:uid(),name:"Boğaziçi",scope:"Boğaziçi",unit:'madde',desc:"Boğaziçi Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("Boğaziçi Fakülteleri",["Mühendislik Fakültesi", "Fen Fakültesi", "İnsan ve Toplum Bilimleri Fakültesi", "İktisadi ve İdari Bilimler Fakültesi", "Eğitim Fakültesi", "Hukuk Fakültesi"]),{u:"fakülte"}),
+  Object.assign(P("Boğaziçi Bölümleri",["Bilgisayar Mühendisliği", "Dilbilimi", "Endüstri Mühendisliği", "Felsefe", "Elektrik-Elektronik Mühendisliği", "Temel Eğitim", "İnşaat Mühendisliği", "Tarih", "Kimya Mühendisliği", "Çeviribilimi", "Makina Mühendisliği", "Fizik", "Ekonomi", "Matematik", "İşletme", "Kimya", "Siyaset Bilimi ve Uluslararası İlişkiler", "Moleküler Biyoloji ve Genetik", "Psikoloji", "Sosyoloji", "Batı Dilleri ve Edebiyatları", "Türk Dili ve Edebiyatı", "Hukuk", "Bilgisayar ve Öğretim Teknolojileri Eğitimi", "Eğitim Bilimleri", "Matematik ve Fen Bilimleri Eğitimi", "Yabancı Diller Eğitimi"]),{u:"bölüm"}),
+  Object.assign(P("Boğaziçi Mekanları",["Rumelihisarı Börekçisi", "Mutfak", "Hazal Ana İskender", "Urfam Lahmacun & Pide", "Wonderland", "Tahin", "Rumeli Pilavüstü", "Ağaç Ev", "Şükrü Baba Ocakbaşı", "Keçi", "Kuzey Kantin", "Orta Kantin", "Yemekhane"]),{u:"mekan"})]},
+ {id:uid(),name:"ODTÜ",scope:"ODTÜ",unit:'madde',desc:"Orta Doğu Teknik Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("ODTÜ Fakülteleri",["Mühendislik Fakültesi", "Mimarlık Fakültesi", "Fen-Edebiyat Fakültesi", "İktisadi ve İdari Bilimler Fakültesi", "Eğitim Fakültesi", "Yabancı Diller Yüksekokulu", "Kuzey Kıbrıs Kampüsü"]),{u:"fakülte"}),
+  Object.assign(P("ODTÜ Bölümleri",["Bilgisayar Mühendisliği", "Felsefe", "Havacılık ve Uzay Mühendisliği", "Beden Eğitimi ve Spor", "Elektrik ve Elektronik Mühendisliği", "Tarih", "Makine Mühendisliği", "Mühendislik Bilimleri", "Endüstri Mühendisliği", "Temel Eğitim", "Mimarlık", "İstatistik", "Petrol ve Doğal Gaz Mühendisliği", "İnşaat Mühendisliği", "Psikoloji", "Maden Mühendisliği", "İktisat", "Sosyoloji", "Jeoloji Mühendisliği", "İşletme", "Kimya Mühendisliği", "Gıda Mühendisliği", "Uluslararası İlişkiler", "Metalurji ve Malzeme Mühendisliği", "Siyaset Bilimi ve Kamu Yönetimi", "Çevre Mühendisliği", "Şehir ve Bölge Planlama", "Endüstriyel Tasarım", "Matematik", "Fizik", "Kimya", "Biyolojik Bilimler", "Yabancı Diller Eğitimi", "Bilgisayar ve Öğretim Teknolojileri Eğitimi"]),{u:"bölüm"}),
+  Object.assign(P("ODTÜ Mekanları",["Çatı", "Makara", "Zeynel", "Piyata Cafe", "Sun Shine", "Susam Simit", "Uptown Cafe", "Fried Meister", "Arabica", "Ziyafet", "Doggy bag", "Coffy", "Central", "Honatus", "Cafe çimen", "Hangar", "Cafe craft", "Sebestian Cafe Restaurant", "Campüs Cafee Kantin", "Zenith Pub"]),{u:"mekan"})]},
+ {id:uid(),name:"Bilkent",scope:"Bilkent",unit:'madde',desc:"İhsan Doğramacı Bilkent Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("Bilkent Fakülteleri",["Mühendislik Fakültesi", "Fen Fakültesi", "İşletme Fakültesi", "Hukuk Fakültesi", "İktisadi, İdari ve Sosyal Bilimler Fakültesi", "İnsani Bilimler ve Edebiyat Fakültesi", "Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi", "Müzik ve Sahne Sanatları Fakültesi", "Eğitim Fakültesi", "Uygulamalı Bilimler Fakültesi"]),{u:"fakülte"}),
+  Object.assign(P("Bilkent Bölümleri",["Bilgisayar Mühendisliği", "Turizm ve Otel İşletmeciliği", "Elektrik-Elektronik Mühendisliği", "Arkeoloji", "Endüstri Mühendisliği", "Amerikan Kültürü ve Edebiyatı", "Makine Mühendisliği", "Felsefe", "İşletme", "Güzel Sanatlar", "Hukuk", "Tiyatro", "İktisat", "Kentsel Tasarım ve Peyzaj Mimarlığı", "Psikoloji", "Grafik Tasarımı", "Uluslararası İlişkiler", "Müzik", "Moleküler Biyoloji ve Genetik", "Bilişim Sistemleri ve Teknolojileri", "Matematik", "Türk Edebiyatı", "Fizik", "İç Mimarlık ve Çevre Tasarımı", "Kimya", "İletişim ve Tasarımı", "Mimarlık", "Tarih", "Siyaset Bilimi ve Kamu Yönetimi", "İngiliz Dili ve Edebiyatı"]),{u:"bölüm"}),
+  Object.assign(P("Bilkent Mekanları",["Coffee Break", "Mozart Café", "Çatı Café", "Bilka (76. Yurt kantini)", "Sofa Café & Restaurant", "Sözeri Pide", "Bilkent Center", "Starbucks", "Arabica", "Express Café", "Fiero Café", "JOY-Z", "Kıraç"]),{u:"mekan"})]},
+ {id:uid(),name:"Hacettepe",scope:"Hacettepe",unit:'madde',desc:"Hacettepe Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("Hacettepe Fakülteleri",["Tıp Fakültesi", "Diş Hekimliği Fakültesi", "Eczacılık Fakültesi", "Mühendislik Fakültesi", "Hukuk Fakültesi", "Edebiyat Fakültesi", "Eğitim Fakültesi", "Fen Fakültesi", "İktisadi ve İdari Bilimler Fakültesi", "İletişim Fakültesi", "Güzel Sanatlar Fakültesi", "Hemşirelik Fakültesi", "Sağlık Bilimleri Fakültesi", "Spor Bilimleri Fakültesi", "Fizik Tedavi ve Rehabilitasyon Fakültesi", "Mimarlık Fakültesi"]),{u:"fakülte"}),
+  Object.assign(P("Hacettepe Bölümleri",["Bilgisayar Mühendisliği", "Türk Halkbilimi", "Elektrik ve Elektronik Mühendisliği", "Seramik ve Cam", "Nükleer Enerji Mühendisliği", "Aile ve Tüketici Bilimleri", "Yapay Zeka Mühendisliği", "Antropoloji", "Psikoloji", "Hidrojeoloji Mühendisliği", "İngiliz Dili ve Edebiyatı", "Odyoloji", "Endüstri Mühendisliği", "Rekreasyon", "İktisat", "Çağdaş Türk Lehçeleri ve Edebiyatları", "Uluslararası İlişkiler", "Ergoterapi", "Radyo, Televizyon ve Sinema", "Beslenme ve Diyetetik", "Makine Mühendisliği", "Heykel", "İnşaat Mühendisliği", "Bilgi ve Belge Yönetimi", "İstatistik", "Mütercim Tercümanlık", "Grafik Tasarım", "Dil ve Konuşma Terapisi", "Sanat Tarihi", "Kimya Mühendisliği"]),{u:"bölüm"}),
+  Object.assign(P("Hacettepe Mekanları",["Yurdum Kafe", "Beyaz Ev Restoran", "Vadi Restoran", "Ankara Evi Restoran", "Beytepe yemekhanesi", "Sıhhiye yemekhanesi", "Bölüm kantini", "Beytepe Alışveriş Merkezi", "City Center"]),{u:"mekan"})]},
+ {id:uid(),name:"Koç",scope:"Koç",unit:'madde',desc:"Koç Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("Koç Fakülteleri",["İktisadi ve İdari Bilimler Fakültesi", "Mühendislik Fakültesi", "İnsani Bilimler ve Edebiyat Fakültesi", "Fen Fakültesi", "Hukuk Fakültesi", "Hemşirelik Fakültesi", "Tıp Fakültesi"]),{u:"fakülte"}),
+  Object.assign(P("Koç Bölümleri",["Bilgisayar Mühendisliği", "Arkeoloji ve Sanat Tarihi", "Makine Mühendisliği", "Karşılaştırmalı Edebiyat", "Endüstri Mühendisliği", "Felsefe", "Elektrik ve Elektronik Mühendisliği", "Tarih", "Kimya ve Biyoloji Mühendisliği", "Medya ve Görsel Sanatlar", "İşletme", "Sosyoloji", "Ekonomi", "Psikoloji", "Uluslararası İlişkiler", "Matematik", "Hukuk", "Fizik", "Tıp", "Kimya", "Hemşirelik", "Moleküler Biyoloji ve Genetik"]),{u:"bölüm"}),
+  Object.assign(P("Koç Mekanları",["Cafe Nero (Kış Bahçesi)", "Yemekhane", "S Yurdu kafesi (7/24 açık)", "Öğrenci Merkezi kafeteryası", "Mühendislik avlusu kafesi", "Fen ve Teknoloji binası kafesi", "Batı Kampüs kafesi", "Sosyal Bilimler binası kafesi", "Yurt otomatları"]),{u:"mekan"})]},
+ {id:uid(),name:"Sabancı",scope:"Sabancı",unit:'madde',desc:"Sabancı Üniversitesi: fakülteler, bölümler ve yemek-kahve mekanları. En iyilerini kim toplayacak?",packs:[
+  Object.assign(P("Sabancı Fakülteleri",["Mühendislik ve Doğa Bilimleri Fakültesi", "Sanat ve Sosyal Bilimler Fakültesi", "Yönetim Bilimleri Fakültesi"]),{u:"fakülte"}),
+  Object.assign(P("Sabancı Bölümleri",["Bilgisayar Bilimi ve Mühendisliği", "Görsel Sanatlar ve Görsel İletişim Tasarımı", "Elektronik Mühendisliği", "Psikoloji", "Endüstri Mühendisliği", "Ekonomi", "Malzeme Bilimi ve Nano Mühendislik", "Siyaset Bilimi ve Uluslararası İlişkiler", "Mekatronik Mühendisliği", "Yönetim Bilimleri", "Moleküler Biyoloji, Genetik ve Biyomühendislik", "Veri Bilimi ve Analitiği"]),{u:"bölüm"}),
+  Object.assign(P("Sabancı Mekanları",["Starbucks", "Akkol", "EspressoLab", "Fasshane", "Subway", "Köpüklü Kahve", "Simit Sarayı", "Küçük Ev", "Coffy", "Lokma", "Piazza", "Pizzabulls", "Ana kafeterya (900 kişilik)", "Yurt bölgesi kafeleri"]),{u:"mekan"})]},
+ {id:uid(),name:'Hayat Tarzı',unit:'madde',desc:'Sporlar, markalar, tatiller: herkes kendi hayatını kurar.',packs:[
+  P('Sporlar',['Futbol','Curling','Basketbol','Dart','Tenis','Bilardo','Voleybol','Bowling','Yüzme','Satranç','Formula 1','Masa tenisi',"Golf","Kriket","Hentbol","Rugby","Okçuluk","Eskrim","Güreş","Boks","Badminton","Kayak","Sörf","Paten","Halter","Jimnastik","Atletizm","Su topu","Polo","Beyzbol","Amerikan futbolu","Squash","Bisiklet"]),
+  P('Giyim Markaları',['Nike','LC Waikiki','Zara','Kiğılı','Adidas','Defacto','Gucci','Koton','Levi\'s','H&M','Louis Vuitton','Mavi','Puma',"Mango","Pull&Bear","Bershka","Stradivarius","Massimo Dutti","Tommy Hilfiger","Lacoste","Network","Vakko","Beymen","Columbia","The North Face","New Balance","Converse","Vans","Under Armour","Uniqlo","Twist","Colin's","Balenciaga","Hermès","Prada"]),
+  P('Telefon Markaları',['Apple','Reeder','Samsung','Alcatel','Xiaomi','General Mobile','Google Pixel','Casper','Huawei','Nokia','OnePlus','Vestel',"Oppo","Vivo","Realme","Sony","Motorola","LG","BlackBerry","Honor","Nothing","TCL","Asus","Infinix","Tecno","Poco","Lenovo","HTC"]),
+  P('Tatil Türleri',['Her şey dahil otel','Akraba ziyareti','Avrupa turu','Kamp çadırı','Kruvaziyer gemi turu','Köy evi','Mavi yolculuk (tekne turu)','Otobüsle kültür turu','Kayak tatili','Termal otel','Ada tatili','Yayla tatili','Karavan gezisi',"Kapadokya balon turu","Glamping","Bisiklet turu","Safari","Interrail","Butik otel","Dalış tatili","Trekking","Şehir turu","Yoga kampı","Festival kampı","Bungalov","Yurt dışında dil okulu","Memlekete düğüne gitmek","Evde tatil","Yaz kampı","Teleferikli dağ oteli"])]},
+ {id:uid(),name:'Dizi & Film',unit:'madde',desc:'Efsane yapımlar da var, unutulmaya yüz tutmuşlar da. En iyi arşivi kim kuracak?',packs:[
+  P('Türk Dizileri',['Ezel','Elimi Bırakma','Leyla ile Mecnun','Kurtlar Vadisi','Kiraz Mevsimi','Behzat Ç.','Avrupa Yakası','Aşk-ı Memnu','Gibi','Çukur','Yaprak Dökümü','Kardeş Payı','Muhteşem Yüzyıl',"Bir Zamanlar Çukurova","Yalı Çapkını","Kızılcık Şerbeti","Sen Anlat Karadeniz","Kara Sevda","Masumlar Apartmanı","Diriliş: Ertuğrul","Arka Sokaklar","Seksenler","Bizim Hikaye","Sıla","Gümüş","Ufak Tefek Cinayetler","Erkenci Kuş","Kuzey Güney","Kiralık Aşk","Hayat Bilgisi","Çocuklar Duymasın","Yedi Numara","Yargı"]),
+  P('Yabancı Diziler',['Breaking Bad','Riverdale','Game of Thrones','Friends','Emily in Paris','Prison Break','The Office','Two and a Half Men','Dark','La Casa de Papel','Stranger Things','The Big Bang Theory','Lost',"The Sopranos","The Wire","Sherlock","Peaky Blinders","Squid Game","The Walking Dead","House of the Dragon","How I Met Your Mother","Grey's Anatomy","Gossip Girl","13 Reasons Why","The Witcher","Wednesday","Black Mirror","Narcos","Chernobyl","Better Call Saul","Euphoria","Glee"]),
+  P('Türk Filmleri',['Hababam Sınıfı','Kolpaçino','G.O.R.A.','Babam ve Oğlum','Recep İvedik','Eşkıya','Yahşi Batı','Organize İşler','Vizontele','Dabbe','Ayla','Düğün Dernek','Kış Uykusu',"Selvi Boylum Al Yazmalım","Tosun Paşa","Neşeli Günler","Kibar Feyzo","Arabesk","Hokkabaz","Ahlat Ağacı","Bir Zamanlar Anadolu'da","Mustang","Kurtlar Vadisi Irak","Dedemin İnsanları","Eyyvah Eyvah","Pek Yakında","Ali Baba ve 7 Cüceler","Arif V 216","Gönül Yarası","Uzak","Çalgı Çengi"]),
+  P('Yabancı Filmler',['The Godfather','Cats','Inception','Titanic','Morbius','Interstellar','The Shawshank Redemption','Sharknado','The Dark Knight','Forrest Gump','Fast & Furious 9','Shrek','Avatar',"Pulp Fiction","Fight Club","The Matrix","Gladiator","Joker","Parasite","The Lord of the Rings","Harry Potter ve Felsefe Taşı","Toy Story","The Lion King","Batman & Robin","Catwoman","The Room","Disaster Movie","Twilight","Barbie","Oppenheimer","Jaws","Home Alone","The Emoji Movie","Dragonball Evolution"]),
+  P('Süper Kahramanlar',['Superman','Matter-Eater Lad','Batman','Spider-Man','Aquaman','Wonder Woman','Dazzler','Iron Man','Flash','Arm-Fall-Off-Boy','Green Lantern','Hulk','Shazam','Robin',"Captain Marvel","Green Arrow","Cyborg","Martian Manhunter","Black Panther","Booster Gold","Blue Beetle","Plastic Man","Hawkman","Supergirl","Batgirl","Static Shock","Invincible","Hellboy","The Tick","Bouncing Boy"]),
+  P('Marvel Karakterleri',['Iron Man','Howard the Duck','Spider-Man','Thor','Squirrel Girl','Captain America','Hawkeye','Hulk','Doctor Strange','Ant-Man','Wolverine','Black Widow','Deadpool','Groot',"Scarlet Witch","Vision","Falcon","Winter Soldier","Star-Lord","Gamora","Rocket","Drax","Black Panther","Captain Marvel","Silver Surfer","Daredevil","Moon Knight","Storm","Cyclops","Jean Grey","Ghost Rider","Blade","Punisher","Nick Fury","Ms. Marvel","Wasp","Man-Thing","Forbush Man"])]},
+ {id:uid(),name:'Kendi Oyunun',unit:'madde',desc:'Kendi paketlerini buraya ekle.',packs:[
+  P('Araba Markaları',['Toyota','Dacia','BMW','Lada','Mercedes-Benz','Tofaş','Porsche','Fiat','Tesla','Renault','Ferrari','Hyundai',"Audi","Volvo","Skoda","Peugeot","Citroën","Opel","Kia","Nissan","Mazda","Suzuki","Jeep","Land Rover","Lamborghini","Bugatti","TOGG","Chery","BYD","Proton","SsangYong","Seat","Mini","Alfa Romeo","Maserati","Rolls-Royce"])]}],
+ set:{players:['Yarışmacı 1','Yarışmacı 2'],budget:20,limit:5}});
+
+
+let DB,G=null,curTab=0,mode=null;
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||!DB.tabs)DB=DEFAULT();
+else if((DB.ver||0)<CONTENT_VER){const D=DEFAULT();
+  const norm=x=>String(x||'').trim().toLocaleLowerCase('tr').replace(/ü/g,'u');
+  DB.tabs.forEach(t=>t.packs=t.packs.filter(p=>!OLD_DEFAULTS.includes(p.name)));
+  const findPack=n=>{for(const t of DB.tabs){const p=t.packs.find(q=>q.name===n);if(p)return p}};
+  D.tabs.forEach((dt,di)=>{let t=DB.tabs.find(x=>norm(x.name)===norm(dt.name));
+    if(!t){t={...dt,packs:[]};DB.tabs.splice(Math.min(di,DB.tabs.length),0,t)}
+    t.desc=t.desc||dt.desc;t.unit=t.unit||dt.unit;t.scope=dt.scope;if(norm(dt.name)==='universiteler'||dt.scope)t.desc=dt.desc
+    dt.packs.forEach(dp=>{const ex=findPack(dp.name);if(ex){if(!ex.edited){ex.items=dp.items;if(dp.u)ex.u=dp.u}}else t.packs.push(dp)})});
+  DB.tabs=DB.tabs.filter(t=>!(t.scope==='*uni'&&norm(t.name)===norm('Öğrenci Hayatı')&&!t.packs.length));
+  DB.unis=[...new Set([...(DB.unis||[]),...D.unis])];DB.ver=CONTENT_VER;G=null}
+try{const s=JSON.parse(localStorage.getItem(KEY+'-ui'));if(s){curTab=s.t||0;G=s.g||null;mode=s.m||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'-ui',JSON.stringify({t:curTab,g:G,m:mode}))}catch(e){}};
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1700)};
+const tab=()=>DB.tabs[curTab]||DB.tabs[0];
+const visible=t=>!!mode&&(mode.type==='genel'?(!t.scope||t.scope==='genel'):(!!t.scope&&t.scope!=='genel'));
+const visIdx=()=>DB.tabs.map((_,i)=>i).filter(i=>visible(DB.tabs[i]));
+const isFootball=t=>!!t&&(t.unit==='futbolcu'||String(t.name||'').trim().toLocaleLowerCase('tr')==='futbol');
+const uniList=()=>[...new Set([...(DB.unis||[]),...DB.tabs.map(t=>t.scope).filter(x=>x&&x!=='genel'&&x!=='*uni')])];
+const scopeLabel=x=>!x||x==='genel'?'Genel':x==='*uni'?'Tüm üniversiteler':x;
+function renderHome(){
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',!!mode&&b.dataset.mode===mode.type));
+  $('unis').innerHTML=uniList().map(u=>`<button data-u="${esc(u)}" class="${mode&&mode.uni===u?'pri':''}">${esc(u)}</button>`).join('')||'<span class="muted">Henüz üniversite yok, aşağıdan ekle.</span>';
+}
+let picking=false;
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;
+  if(b.dataset.mode==='genel'){mode={type:'genel'};picking=false;curTab=visIdx()[0]??0;save();show()}
+  else{mode={type:'uni'};picking=false;curTab=visIdx()[0]??-1;save();show()}});
+$('unis').onclick=e=>{const u=e.target.dataset.u;if(!u)return;mode={type:'uni',uni:u};picking=false;curTab=visIdx()[0]??0;save();show()};
+$('addUni').onclick=()=>{const n=$('newUni').value.trim();if(!n)return toast('Üniversite adı yaz');
+  DB.unis=[...new Set([...(DB.unis||[]),n])];$('newUni').value='';save();renderHome();toast(n+' eklendi, şimdi seç')};
+$('newUni').onkeydown=e=>{if(e.key==='Enter')$('addUni').click()};
+$('modeBtn').onclick=()=>{leaveGame();picking=false;mode=null;save();show()};
+function confirmLeave(){const b=$('modeBtn');if(b.dataset.sure==='1')return true;b.dataset.sure='1';const o=b.textContent;b.textContent='Oyundan çık? Tekrar bas';setTimeout(()=>{b.dataset.sure='';b.textContent=o},2500);return false}
+const pad=n=>String(n).padStart(2,'0');
+const toLines=items=>items.map(x=>x.h?`${x.n} | ${x.h}`:x.n).join('\n');
+const fromLines=t=>t.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i<0?{n:l,h:''}:{n:l.slice(0,i).trim(),h:l.slice(i+1).trim()}});
+
+/* ---------- MENÜ ---------- */
+function renderTabs(){
+  if(!mode){$('tabs').innerHTML='';return}
+  $('tabs').innerHTML=visIdx().map(i=>{const t=DB.tabs[i];return `<button data-t="${i}" class="${i===curTab&&!G?'on':''}" aria-pressed="${i===curTab}"><span>${esc(t.name)}</span><small>${t.packs.length} paket</small></button>`}).join('')+`<button data-t="new" class="add"><span>${mode.type==='uni'?'+ Yeni üniversite':'+ Yeni kategori'}</span></button>`;
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+  if(t==='new'){const uniMode=mode&&mode.type==='uni';const nm=uniMode?'Yeni Üniversite':'Yeni Kategori';DB.tabs.push({id:uid(),name:nm,scope:uniMode?nm+' '+uid():undefined,unit:'madde',desc:'',packs:[]});curTab=DB.tabs.length-1;G=null;save();show();openTabEditor();return}
+  curTab=+t;G=null;save();show()};
+function renderMenu(){
+  if(curTab<0||!DB.tabs[curTab]){$('tabTitle').textContent='Boş';$('tabDesc').textContent='Bu mod için henüz kategori yok.';$('editTab').classList.add('hide');
+    $('packs').innerHTML='<div class="empty">Yukarıdaki <b>+ Yeni kategori</b> ile ilk kategorini aç, sonra içine paket ekle.</div>';return}
+  $('editTab').classList.remove('hide');
+  const t=tab();$('hideNames').checked=!!DB.set.hidden;$('hideWrap').classList.toggle('hide',!isFootball(t));$('tabTitle').textContent=t.name;$('tabDesc').textContent=t.desc||'';
+  $('packs').innerHTML=t.packs.map((p,i)=>{const hid=p.items.some(x=>x.h);
+    return `<div class="pack" role="button" tabindex="0" data-p="${i}"><span class="no">${pad(i+1)}</span><b>${esc(p.name)}</b><small>${p.items.length} ${esc(p.u||t.unit||'madde')}${p.items.length<DB.set.players.length*DB.set.limit?` · herkes ${Math.max(1,Math.floor(p.items.length/DB.set.players.length))} alır`:''}${hid&&isFootball(t)?(DB.set.hidden?' · gizli':' · ipuçlu'):''}</small><button class="ed" data-e="${i}" aria-label="${esc(p.name)} düzenle">✎</button></div>`}).join('')
+    +`<button class="pack add" data-new="1">+ Yeni paket ekle</button><button class="pack add" data-import="1">Kodla paket ekle</button>`;
+}
+$('packs').addEventListener('click',e=>{const el=e.target;
+  if(el.dataset.e!=null){e.stopPropagation();return openPackEditor(+el.dataset.e)}
+  if(el.closest('[data-new]'))return openPackEditor(-1);
+  if(el.closest('[data-import]'))return openImport();
+  const c=el.closest('[data-p]');if(c)startGame(+c.dataset.p)});
+$('packs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.p!=null)startGame(+e.target.dataset.p)});
+$('editTab').onclick=()=>openTabEditor();
+$('hideNames').onchange=e=>{DB.set.hidden=e.target.checked;save();renderMenu();toast(e.target.checked?'Gizli oyun açık: ipucu olan maddelerde isim satıştan sonra görünür':'İsimler doğrudan görünecek')};
+
+/* ---------- MODAL ---------- */
+const modal=html=>{$('box').innerHTML=html;$('modal').classList.remove('hide');const f=$('box').querySelector('input,textarea');f&&f.focus()};
+const close=()=>$('modal').classList.add('hide');
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!=null)close()});
+function twoStep(btn,fn){if(btn.dataset.sure==='1')return fn();btn.dataset.sure='1';const o=btn.textContent;btn.textContent='Emin misin? Tekrar bas';setTimeout(()=>{btn.dataset.sure='';btn.textContent=o},2500)}
+
+function openPackEditor(i){
+  const t=tab(),p=i>=0?t.packs[i]:{name:'',items:[]};
+  modal(`<h2>${i>=0?'Paketi düzenle':'Yeni paket'}</h2>
+   <label for="pName">Paket adı</label><input id="pName" value="${esc(p.name)}" placeholder="ör. Süper Lig Kazanamayanlar">
+   <label for="pTab">Hangi kategoride dursun?</label><select id="pTab">${DB.tabs.map((x,k)=>`<option value="${k}" ${k===curTab?'selected':''}>${esc(x.name)} · ${esc(scopeLabel(x.scope))}</option>`).join('')}</select>
+   <label for="pItems">Maddeler: her satıra bir tane. Gizli yapmak için <b>İsim | ipucu</b> yaz.</label>
+   <textarea id="pItems" placeholder="Galatasaray'da oynadı, şampiyon olamadı demek için:&#10;Oyuncu Adı | Galatasaray'da oynadı, şampiyon olamadı&#10;&#10;İpucusuz madde için sadece adı yaz:&#10;Mercimek köftesi">${esc(toLines(p.items))}</textarea>
+   <div class="row" style="margin-top:12px"><button class="pri" id="pSave">Kaydet</button><button data-close>Vazgeç</button>${i>=0?'<button id="pShare">Paylaşım kodu</button><button id="pDel" style="margin-left:auto">Paketi sil</button>':''}</div>`);
+  if(i>=0)$('pShare').onclick=()=>shareCode(t.packs[i]);
+  $('pSave').onclick=()=>{const name=$('pName').value.trim(),items=fromLines($('pItems').value);
+    if(!name)return toast('Paket adı yaz');if(!items.length)return toast('En az bir madde ekle');
+    const dest=+$('pTab').value,dt=DB.tabs[dest]||t;
+    if(i>=0){Object.assign(t.packs[i],{name,items,edited:true});if(dt!==t)dt.packs.push(t.packs.splice(i,1)[0])}else dt.packs.push({id:uid(),name,items});
+    save();close();show();toast(dt!==t||i<0&&dt!==t?`"${name}" → ${dt.name} kategorisine taşındı`:'Kaydedildi')};
+  if(i>=0)$('pDel').onclick=e=>twoStep(e.target,()=>{t.packs.splice(i,1);save();close();show()});
+}
+const CODE='MEZAT1:';
+function encodePack(p){const j=JSON.stringify({n:p.name,u:p.u||'',i:p.items.map(x=>x.h?[x.n,x.h]:[x.n])});return CODE+btoa(unescape(encodeURIComponent(j)))}
+function decodePack(txt){const m=String(txt).trim().replace(/\s+/g,'');const k=m.indexOf(CODE);if(k<0)throw 0;
+  const d=JSON.parse(decodeURIComponent(escape(atob(m.slice(k+CODE.length)))));
+  const clip=(x,n)=>String(x??'').slice(0,n).trim();
+  const items=(Array.isArray(d.i)?d.i:[]).slice(0,500).map(a=>({n:clip(a[0],120),h:clip(a[1],200)})).filter(x=>x.n);
+  if(!items.length)throw 0;return {id:uid(),name:clip(d.n,80)||'Paylaşılan paket',u:clip(d.u,20)||undefined,items}}
+function shareCode(p){const code=encodePack(p);
+  modal(`<h2>Paylaşım kodu</h2><p class="muted" style="margin:0">Bu kodu arkadaşına gönder. O da kendi sitesinde menüdeki <b>Kodla paket ekle</b> düğmesine yapıştırınca "${esc(p.name)}" paketi onda da çıkar.</p>
+   <textarea id="shCode" readonly style="min-height:140px">${esc(code)}</textarea>
+   <div class="row" style="margin-top:12px"><button class="pri" id="shCopy">Kopyala</button><button data-close>Kapat</button></div>`);
+  $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Kod kopyalandı')}catch(e){$('shCode').select();toast('Seçildi, elle kopyala')}}}
+function openImport(){
+  modal(`<h2>Kodla paket ekle</h2><p class="muted" style="margin:0">Arkadaşının gönderdiği paylaşım kodunu yapıştır. Paket bu kategoriye (${esc(tab().name)}) eklenir.</p>
+   <textarea id="imCode" placeholder="MEZAT1:..." style="min-height:140px"></textarea>
+   <div class="row" style="margin-top:12px"><button class="pri" id="imGo">Ekle</button><button data-close>Vazgeç</button></div>`);
+  $('imGo').onclick=()=>{try{const p=decodePack($('imCode').value);p.edited=true;tab().packs.push(p);save();close();show();toast(`"${p.name}" eklendi (${p.items.length} madde)`)}catch(e){toast('Kod okunamadı, tamamını kopyaladığından emin ol')}}}
+function openGuide(){
+  modal(`<div class="guide"><h2>Oyun rehberi</h2>
+  <div class="toc"><a href="#g-oyun">Oyunun amacı</a><a href="#g-basla">Başlarken</a><a href="#g-mezat">Açık artırma</a><a href="#g-dugme">Düğmeler</a><a href="#g-ayar">Ayarlar ve kurallar</a><a href="#g-icerik">Kendi içeriğin</a><a href="#g-yedek">Yedek ve paylaşım</a><a href="#g-sss">Sık sorulanlar</a></div>
+
+  <h3 id="g-oyun">Oyunun amacı</h3>
+  <p>Mezat Gecesi, en az iki kişiyle oynanan bir açık artırma oyunudur. Her yarışmacı aynı bütçeyle başlar (varsayılan 20$). Ekrana sırayla gelen maddeler (bir futbolcu, bir yemek, bir üniversite mekânı…) en yüksek teklifi verene satılır. Herkes hakkını doldurduğunda oyun biter ve en iyi seti kimin topladığına birlikte karar verirsiniz.</p>
+  <p>Paketlerde iyi maddelerin arasına bilerek zayıf seçenekler de konmuştur. Bütçeyi doğru yönetmek ve tuzağa düşmemek oyunun özüdür.</p>
+
+  <h3 id="g-basla">Başlarken</h3>
+  <ol>
+    <li><b>Mod seç.</b> <i>Genel</i> mod arkadaş ortamı içindir: yemekler, futbolcular, ünlüler, ülkeler, diziler, filmler. <i>Üniversite</i> modunda okullar kategori olarak listelenir; okuluna dokununca o okula özel fakülte, bölüm ve yemek-kahve mekânı paketleri açılır. Listede olmayan bir okulu <i>+ Yeni kategori</i> ile kendin ekleyebilirsin.</li>
+    <li><b>Kategori seç.</b> Kategoriler, mod seçiminden sonra açılan ekrandaki büyük düğmelerdir. Her kategorinin içinde paketler bulunur.</li>
+    <li><b>Paketi aç.</b> Bir pakete dokununca oyun başlar. Paket ne kadar büyük olursa olsun her oyunda içinden <b>rastgele 10 madde</b> gelir. Son oyunlarda çıkan maddeler bir sonraki oyunda geri planda tutulur; böylece aynı paketi tekrar oynadığınızda pakette yeterince madde varsa farklı maddelerle karşılaşırsınız.</li>
+  </ol>
+
+  <h3 id="g-mezat">Açık artırma nasıl yürür?</h3>
+  <ol>
+    <li>Oyunu bir kişi yönetir (sunucu). Telefon ya da ekran onda durur; diğerleri tekliflerini sesli verir.</li>
+    <li>Ortadaki etikette sıradaki madde görünür. <i>Gizli oyun</i> açıksa sadece ipucu yazar ve isim yerine <b>?</b> çıkar.</li>
+    <li>Teklifler bitince sunucu en yüksek teklifi vereni seçer, fiyatı <b>−</b> / <b>+</b> ile ya da yazarak girer ve <b>Sat</b>'a basar.</li>
+    <li>Madde yarışmacının kürsüsüne eklenir, fiyat bütçesinden düşer ve kısa bir süre sonra sıradaki madde kendiliğinden gelir.</li>
+    <li>Herkes hakkını doldurduğunda ya da maddeler bittiğinde <b>Sonuçlar</b> ekranı açılır.</li>
+  </ol>
+  <div class="note">Bütçesi biten bir yarışmacı kalan haklarını 0$'a doldurabilir; böylece oyun hiçbir zaman takılmaz.</div>
+
+  <h3 id="g-dugme">Oyun ekranındaki düğmeler</h3>
+  <ul>
+    <li><b>Sat:</b> Seçili yarışmacıya maddeyi girilen fiyata satar.</li>
+    <li><b>Yarışmacı adları:</b> Kürsünün üstündeki ada dokunarak ismi oyun sırasında değiştirebilirsin; yeni isim sonraki oyunlar için de kaydedilir.</li>
+    <li><b>✎ (etiketin köşesinde):</b> Gizli oyunda sunucunun gerçek ismi görüp tekrar gizlemesini sağlar.</li>
+    <li><b>Noktalar:</b> Etiketin altındaki her nokta bir maddedir. Satılanlar alıcının rengini alır; bir noktaya dokunarak o maddeye geçebilirsin.</li>
+    <li><b>↶ Geri al:</b> Yanlış kişiye ya da yanlış fiyata yapılan son satışı iptal eder, parayı iade eder.</li>
+    <li><b>Karıştır:</b> İlk satıştan önce basılırsa paketten yepyeni bir set seçer; satış başladıysa kalan kartların sırasını karıştırır.</li>
+    <li><b>Yeni oyun:</b> Aynı paketle oyunu baştan başlatır (iki kez basılır). Oyun bitince Sonuçlar ekranında da <i>Bu paketle yeni oyun</i> düğmesi çıkar.</li>
+    <li><b>Tüm liste:</b> Paketteki bütün maddeleri gösterir. İlk satıştan önce istemediğin maddeleri <i>Çıkar</i>, yerine istediklerini <i>Ekle</i>; aramayla bulabilir ya da boşlukları rastgele doldurabilirsin. Satış başladıktan sonra liste sadece görüntülenir.</li>
+    <li><b>Etiketler:</b> Sunucuya bu oyundaki 10 maddenin gerçek isimlerini ve ipuçlarını gösterir. Yarışmacılara göstermeyin.</li>
+    <li><b>Sonuçlar:</b> Kimin neyi kaça aldığını ve kalan bütçeleri gösterir; <i>Sonuçları kopyala</i> ile metin olarak paylaşabilirsin.</li>
+    <li><b>← Menü:</b> Oyundan çıkar. Oyun kaybolmaz; menüde çıkan sarı şeritteki <i>Oyuna devam et</i> ile kaldığın yerden sürdürürsün.</li>
+  </ul>
+  <p>Telefonun geri tuşu ya da klavyede <b>Esc</b> bir önceki ekrana döner; <b>E</b> tuşu Etiketler'i açar. Sol üstteki logo her zaman başlangıç ekranına götürür.</p>
+
+  <h3 id="g-ayar">Ayarlar ve kurallar</h3>
+  <ul>
+    <li><b>Yarışmacı sayısı ve isimleri:</b> 2 ile 4 kişi arası. İsimler kürsülerde görünür.</li>
+    <li><b>Başlangıç bütçesi:</b> Herkesin oyuna başladığı para (varsayılan 20$).</li>
+    <li><b>Kişi başı madde sayısı:</b> Herkesin alabileceği en fazla madde (varsayılan 5). Paket bu sayıya yetecek kadar büyük değilse hak sayısı kendiliğinden düşürülür ve paket kartında "herkes 2 alır" gibi yazar.</li>
+    <li><b>Gizli oyun (sadece Futbol):</b> Futbol kategorisindeki kutucuk. Açıkken ipucu olan maddelerde sadece ipucu görünür, isim satıştan sonra açılır. Kapalıyken isim ve ipucu birlikte görünür.</li>
+  </ul>
+  <p>Ayarlar yeni başlatılan oyunlarda geçerli olur; devam eden oyunu etkilemez.</p>
+
+  <h3 id="g-icerik">Kendi içeriğini eklemek</h3>
+  <ul>
+    <li><b>Yeni paket:</b> Kategori ekranındaki <i>+ Yeni paket ekle</i>. Her satıra bir madde yaz. Bir maddeyi gizlenebilir yapmak için <code>İsim | ipucu</code> biçimini kullan; örneğin <code>Sneijder | Inter'le üçlü kupa kazandı, sonra Galatasaray'a geldi</code>.</li>
+    <li><b>Düzenle, taşı, sil:</b> Paket kartının köşesindeki ✎. Buradan paketin adını, maddelerini ve hangi kategoride duracağını değiştirebilirsin.</li>
+    <li><b>Yeni kategori:</b> Kategori düğmelerinin sonundaki <i>+ Yeni kategori</i>. <i>Kategoriyi düzenle</i> ile adını, açıklamasını ve hangi modda (Genel, tüm üniversiteler ya da belirli bir okul) görüneceğini seçersin.</li>
+  </ul>
+  <p>Hazır paketler zaman zaman güncellenir. Kendin düzenlediğin paketler bu güncellemelerden etkilenmez.</p>
+
+  <h3 id="g-yedek">Verilerin nerede durur? Yedek ve paylaşım</h3>
+  <p>Eklediğin her şey (paketler, kategoriler, okullar, ayarlar) <b>sadece bu cihazdaki bu tarayıcıda</b> saklanır. Hesap ya da sunucu yoktur; başkaları senin eklediklerini göremez. Bunun bir sonucu olarak tarayıcı verilerini silersen ya da başka bir cihaza geçersen içeriğin orada olmaz. Bunun için iki araç var:</p>
+  <ul>
+    <li><b>Paylaşım kodu (tek paket için):</b> Paketteki ✎ → <i>Paylaşım kodu</i> → <i>Kopyala</i>. Kodu arkadaşına gönder; o kendi sitesinde <i>Kodla paket ekle</i> düğmesine yapıştırınca paket onda da çıkar.</li>
+    <li><b>Yedek (her şey için):</b> Üst banttaki <i>Yedek</i> düğmesi.
+      <ul>
+        <li><i>Yedeği kopyala:</i> Bütün içeriğini uzun bir metin olarak kopyalar. Bu metni notlarına ya da kendine mesaj olarak kaydet.</li>
+        <li><i>Yedeği yükle:</i> Kaydettiğin metni kutuya yapıştırıp bu düğmeye basınca her şey geri gelir. Başka bir cihaza taşımak için de bunu kullan: bir cihazda kopyala, diğerinde yükle. Yükleme, o cihazdaki mevcut içeriğin yerine geçer.</li>
+        <li><i>Varsayılanlara dön:</i> Eklediğin her şeyi siler ve siteyi ilk hâline döndürür (iki kez basılır, geri alınamaz).</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="note">Kendi paketlerini oluşturduysan ara sıra <b>Yedek → Yedeği kopyala</b> ile bir kopyasını saklaman önerilir.</div>
+
+  <h3 id="g-sss">Sık sorulanlar</h3>
+  <ul>
+    <li><b>Herkes kendi telefonundan teklif verebilir mi?</b> Hayır, oyun tek ekranda bir sunucu tarafından yönetilecek şekilde tasarlandı.</li>
+    <li><b>Kazananı site mi belirliyor?</b> Hayır. Hangi setin daha iyi olduğu tartışmaya açıktır; sonuçları birlikte değerlendirin.</li>
+    <li><b>Bir paketteki bilgi yanlış.</b> Paketi ✎ ile düzenleyip düzeltebilirsin; düzeltmen sende kalıcı olur.</li>
+  </ul>
+  <div class="row" style="margin-top:16px"><button class="pri" data-close>Anladım</button></div></div>`);
+  $('box').scrollTop=0;
+  $('box').querySelectorAll('.toc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('box').querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+}
+$('howOpen').onclick=openGuide;
+function openTabEditor(){
+  const t=tab();
+  modal(`<h2>Kategoriyi düzenle</h2>
+   <label for="tName">Kategori adı</label><input id="tName" value="${esc(t.name)}">
+   <label for="tUnit">Maddelere ne denir? (kartlarda görünür)</label><input id="tUnit" value="${esc(t.unit||'')}" placeholder="futbolcu, yemek, araba…">
+   <label for="tDesc">Açıklama</label><input id="tDesc" value="${esc(t.desc||'')}">
+   <label for="tScope">Bu kategori hangi modda görünsün?</label><select id="tScope"><option value="genel" ${!t.scope||t.scope==='genel'?'selected':''}>Genel</option><option value="uni" ${t.scope&&t.scope!=='genel'?'selected':''}>Üniversite</option></select>
+   <div class="row" style="margin-top:12px"><button class="pri" id="tSave">Kaydet</button><button data-close>Vazgeç</button>${DB.tabs.length>1?'<button id="tDel" style="margin-left:auto">Kategoriyi sil</button>':''}</div>`);
+  $('tSave').onclick=()=>{t.name=$('tName').value.trim()||'Kategori';t.unit=$('tUnit').value.trim()||'madde';t.desc=$('tDesc').value.trim();const sc=$('tScope').value;t.scope=sc==='genel'?undefined:(t.scope&&t.scope!=='genel'&&t.scope!=='*uni'?t.scope:t.name+' '+uid());
+    if(!visible(t))toast(`Kategori artık ${sc==='genel'?'Genel':'Üniversite'} modunda görünüyor`);save();close();show()};
+  if(DB.tabs.length>1)$('tDel').onclick=e=>twoStep(e.target,()=>{DB.tabs.splice(curTab,1);curTab=0;save();close();show()});
+}
+$('settingsBtn').onclick=()=>{const s=DB.set;
+  modal(`<h2>Ayarlar</h2><p class="muted" style="margin:0">Yeni başlatılan oyunlarda geçerli olur.</p>
+   <label>Yarışmacı sayısı (2–4)</label><div class="amt" style="margin-top:0"><button class="sq" id="sMinus" aria-label="Yarışmacı azalt">−</button><span class="v" id="sCountV" aria-live="polite" style="min-width:40px;text-align:center">${s.players.length}</span><button class="sq" id="sPlus" aria-label="Yarışmacı ekle">+</button><input id="sCount" type="hidden" value="${s.players.length}"></div>
+   <div id="sNames"></div>
+   <label for="sBud">Başlangıç bütçesi ($)</label><input id="sBud" type="number" min="1" value="${s.budget}">
+   <label for="sLim">Kişi başı madde sayısı</label><input id="sLim" type="number" min="1" value="${s.limit}">
+   <div class="row" style="margin-top:12px"><button class="pri" id="sSave">Kaydet</button><button data-close>Vazgeç</button></div>`);
+  const names=[...s.players];
+  const draw=()=>{const n=Math.min(4,Math.max(2,parseInt($('sCount').value)||2));while(names.length<n)names.push('Yarışmacı '+(names.length+1));
+    $('sNames').innerHTML=names.slice(0,n).map((x,i)=>`<label for="sn${i}">Yarışmacı ${i+1} adı</label><input id="sn${i}" value="${esc(x)}">`).join('')};
+  const step=d=>{names.forEach((_,i)=>{const el=$('sn'+i);if(el)names[i]=el.value});const n=Math.min(4,Math.max(2,(parseInt($('sCount').value)||2)+d));
+    $('sCount').value=n;$('sCountV').textContent=n;$('sMinus').disabled=n<=2;$('sPlus').disabled=n>=4;draw()};
+  $('sMinus').onclick=()=>step(-1);$('sPlus').onclick=()=>step(1);step(0);
+  $('sSave').onclick=()=>{const n=Math.min(4,Math.max(2,parseInt($('sCount').value)||2));
+    s.players=Array.from({length:n},(_,i)=>($('sn'+i).value.trim()||'Yarışmacı '+(i+1)));
+    s.budget=Math.max(1,parseInt($('sBud').value)||20);s.limit=Math.max(1,parseInt($('sLim').value)||5);save();close();toast('Ayarlar kaydedildi')};
+};
+$('backupBtn').onclick=()=>{
+  const code=JSON.stringify(DB);
+  modal(`<div class="bk"><h2>Yedek</h2>
+   <p style="margin:6px 0 0">Bu sitede hesap ya da üyelik yok. Eklediğin paketler, kategoriler, düzenlemeler ve ayarlar <b>sadece bu telefonda (bu tarayıcıda)</b> saklanır.</p>
+   <div class="note">Tarayıcı geçmişini/verilerini silersen, gizli sekmede açarsan ya da başka bir telefona geçersen eklediklerin orada <b>olmaz</b>. Yedek, bunları kaybetmemen için var.</div>
+
+   <div class="bkstep"><span class="no">1</span><div><b>Yedek al</b><p>Aşağıdaki <i>Yedeği kopyala</i> düğmesine bas. Bütün içeriğin karışık görünen uzun bir metin olarak kopyalanır. Bu metni kaybolmayacağı bir yere yapıştır: telefonundaki Notlar'a ya da WhatsApp'ta kendine mesaj olarak.</p>
+     <button class="pri" id="bkCopy">Yedeği kopyala</button></div></div>
+
+   <div class="bkstep"><span class="no">2</span><div><b>Geri yükle ya da başka telefona taşı</b><p>Sakladığın metni kopyala, bu pencereyi aç, aşağıdaki kutuya yapıştır ve <i>Yedeği yükle</i>'ye bas. Başka bir telefonda da aynı şekilde yaparak her şeyi oraya taşıyabilirsin.</p>
+     <textarea id="bkIn" placeholder="Sakladığın yedek metnini buraya yapıştır" style="min-height:90px"></textarea>
+     <button id="bkLoad" style="margin-top:8px">Yedeği yükle</button>
+     <p class="muted" style="font-size:14px">Dikkat: Yükleme, bu telefondaki mevcut içeriğin yerine geçer.</p></div></div>
+
+   <div class="bkstep"><span class="no">3</span><div><b>Her şeyi sıfırla</b><p>Eklediğin her şeyi siler ve siteyi ilk hâline döndürür. Geri alınamaz; önce yedek almak isteyebilirsin.</p>
+     <button id="bkReset">Varsayılanlara dön</button></div></div>
+
+   <p class="muted" style="font-size:14px;margin-top:14px">İpucu: Sadece <b>tek bir paketi</b> bir arkadaşına göndermek istiyorsan yedeğe gerek yok; paketteki ✎ → <i>Paylaşım kodu</i> daha kolay.</p>
+   <div class="row" style="margin-top:10px"><button data-close>Kapat</button></div></div>`);
+  $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Yedek kopyalandı, şimdi Notlar\'a ya da kendine mesaj olarak yapıştır')}
+    catch(e){$('bkIn').value=code;$('bkIn').select();toast('Otomatik kopyalanamadı; kutudaki metni seçip elle kopyala')}};
+  $('bkLoad').onclick=()=>{const txt=$('bkIn').value.trim();if(!txt)return toast('Önce sakladığın yedek metnini kutuya yapıştır');
+    try{const d=JSON.parse(txt);if(!d.tabs||!Array.isArray(d.tabs))throw 0;
+    d.tabs.forEach(t=>{t.packs=(t.packs||[]).map(p=>({id:p.id||uid(),name:String(p.name||'Paket'),u:p.u?String(p.u):undefined,edited:!!p.edited,items:(p.items||[]).map(x=>({n:String(x.n||''),h:String(x.h||'')}))}))});
+    d.set=d.set||DB.set;DB=d;curTab=0;G=null;paused=null;save();close();show();toast('Yedek yüklendi')}catch(e){toast('Bu metin bir yedek değil ya da eksik kopyalanmış')}};
+  $('bkReset').onclick=e=>twoStep(e.target,()=>{DB=DEFAULT();curTab=0;G=null;paused=null;save();close();show();toast('Site ilk hâline döndü')});
+};
+
+/* ---------- OYUN ---------- */
+function rnd(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(_){return Math.floor(Math.random()*n)}}
+function shuffleArr(a){for(let k=a.length-1;k>0;k--){const j=rnd(k+1);[a[k],a[j]]=[a[j],a[k]]}return a}
+function pickSet(p,N){/* gerçekten rastgele; son oyunlarda çıkanlar sona itilir */
+  if(!p.id)p.id=uid();DB.recent=DB.recent||{};const recent=(DB.recent[p.id]||[]).filter(i=>i<p.items.length);
+  const all=shuffleArr(p.items.map((_,k)=>k));const fresh=all.filter(i=>!recent.includes(i)),seen=all.filter(i=>recent.includes(i));
+  const picked=shuffleArr([...fresh,...seen].slice(0,N));
+  DB.recent[p.id]=[...picked,...recent.filter(i=>!picked.includes(i))].slice(0,Math.max(0,p.items.length-N));
+  return picked}
+function startGame(i,ti=curTab){const p=DB.tabs[ti]?.packs[i];if(!p||!p.items.length)return toast('Bu paket boş');
+  const ord=pickSet(p,Math.max(10,DB.set.players.length*DB.set.limit));
+  const lim=Math.min(DB.set.limit,Math.max(1,Math.floor(ord.length/DB.set.players.length)));
+  curTab=ti;paused=null;G={tab:ti,pack:i,idx:0,ord,hidden:!!DB.set.hidden&&isFootball(DB.tabs[ti]),sold:{},rev:{},sel:0,amt:1,hist:[],
+     players:DB.set.players.map(n=>({name:n,budget:DB.set.budget,items:[]})),limit:lim,budget:DB.set.budget};save();show();
+  if(lim<DB.set.limit)toast(`Bu pakette ${ord.length} madde var, bu yüzden herkes ${lim} alabilir`)}
+const pack=()=>DB.tabs[G.tab]?.packs[G.pack];
+const itemAt=k=>{const p=pack();if(!G.ord||G.ord.some(i=>i>=p.items.length))G.ord=p.items.map((_,i)=>i).slice(0,10);return p.items[G.ord[k]]};
+function renderGame(){
+  const p=pack();if(!p){G=null;return show()}
+  itemAt(0);const N=G.ord.length;if(G.idx>=N)G.idx=0;
+  const it=itemAt(G.idx),sold=G.sold[G.idx],hidden=!!G.hidden&&it.h&&!G.rev[G.idx]&&!sold;
+  $('gTitle').textContent=p.name;
+  $('gSub').textContent=`${DB.tabs[G.tab].name} · herkes ${G.limit} ${pack().u||DB.tabs[G.tab].unit||'madde'}${G.hidden?' · gizli oyun, ✎ ile gerçek isim':''}`;
+  $('gCount').textContent=`Satılan ${Object.keys(G.sold).length} / ${N}`;
+  const card=(pl,i)=>`<div class="pl ${G.sel===i&&!sold?'sel':''}" style="--c:${COLORS[i]}"><div class="hd"><button class="nmb" data-ren="${i}" title="İsmi değiştir">${esc(pl.name)} ✎</button><span>${pl.items.length}/${G.limit}</span></div>
+    <div class="bd"><div class="bud">${pl.budget}$</div>
+    <ul>${pl.items.map(x=>`<li><span>${esc(x.n)}</span><span>${x.price}$</span></li>`).join('')||'<li><span class="muted">Henüz bir şey almadı</span><span></span></li>'}</ul></div></div>`;
+  const half=Math.ceil(G.players.length/2);
+  $('left').innerHTML=G.players.slice(0,half).map((pl,i)=>card(pl,i)).join('');
+  $('right').innerHTML=G.players.slice(half).map((pl,i)=>card(pl,i+half)).join('');
+  const sc=sold?COLORS[sold.p]:'';
+  $('lot').style.borderColor=sold?sc:'';
+  $('lot').innerHTML=(sold?`<span class="badge" style="--c:${sc}">${esc(G.players[sold.p].name)} · ${sold.price}$</span>`:'')
+    +(hidden?`<div class="q">?</div>`:`<div class="nmx">${esc(it.n)}</div>`)
+    +(it.h?`<div class="ht">${esc(it.h)}</div>`:'')
+    +(G.hidden&&it.h&&!sold?`<button class="pen" id="pen" aria-label="${hidden?'Gerçek ismi göster':'İsmi gizle'}">✎</button>`:'');
+  const pen=$('pen');if(pen)pen.onclick=()=>{G.rev[G.idx]=!G.rev[G.idx];save();renderGame()};
+  $('dots').innerHTML=G.ord.map((_,i)=>{const s=G.sold[i];return `<button data-d="${i}" class="${i===G.idx?'cur':''} ${s?'sold':''}" style="${s?'--c:'+COLORS[s.p]:''}" aria-label="Madde ${i+1}"></button>`}).join('');
+  $('what').textContent=sold?`Satıldı: ${it.n}`:`${hidden?'?':it.n}${it.h?' · '+it.h:''}`;
+  $('who').innerHTML=G.players.map((pl,i)=>`<button data-w="${i}" style="--c:${COLORS[i]}" class="${G.sel===i?'on':''}" ${sold||pl.items.length>=G.limit?'disabled':''}>${esc(pl.name)}</button>`).join('');
+  $('amt').value=G.amt;
+  ['minus','plus','amt','sell'].forEach(id=>$(id).disabled=!!sold);
+  $('undo').disabled=!G.hist.length;
+}
+function startRename(i){const host=document.querySelector(`[data-ren="${i}"]`);if(!host)return;
+  const inp=document.createElement('input');inp.className='nmin';inp.value=G.players[i].name;inp.maxLength=24;inp.setAttribute('aria-label','Yarışmacı adı');
+  host.replaceWith(inp);inp.focus();inp.select();let done=false;
+  const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v){G.players[i].name=v;if(DB.set.players[i]!=null)DB.set.players[i]=v;save()}renderGame()};
+  inp.onkeydown=e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}
+['left','right'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-ren]');if(b)startRename(+b.dataset.ren)}));
+$('who').onclick=e=>{const w=e.target.dataset.w;if(w!=null){G.sel=+w;save();renderGame()}};
+$('dots').onclick=e=>{const d=e.target.dataset.d;if(d!=null){G.idx=+d;G.amt=1;save();renderGame()}};
+$('minus').onclick=()=>{G.amt=Math.max(0,G.amt-1);save();renderGame()};
+$('plus').onclick=()=>{G.amt=G.amt+1;save();renderGame()};
+$('amt').oninput=e=>{const v=parseInt(e.target.value);G.amt=Math.max(0,isNaN(v)?0:v);save()};
+$('amt').onkeydown=e=>{if(e.key==='Enter')$('sell').click()};
+let advT=null;
+$('sell').onclick=()=>{const pl=G.players[G.sel],it=itemAt(G.idx);
+  if(G.sold[G.idx]||advT)return;if(pl.items.length>=G.limit)return toast(pl.name+' zaten '+G.limit+' madde aldı');
+  if(G.amt>pl.budget)return toast(pl.name+' için bütçe yetmiyor');
+  pl.budget-=G.amt;pl.items.push({n:it.n,price:G.amt});G.sold[G.idx]={p:G.sel,price:G.amt};G.hist.push(G.idx);G.amt=1;save();renderGame();
+  toast(`${it.n} → ${pl.name} (${G.sold[G.idx].price}$)`);
+  advT=setTimeout(()=>{advT=null;if(G)next()},1100)};
+function next(){const p=pack();if(!p)return;const n=G.ord.length;
+  if(G.players[G.sel].items.length>=G.limit){const f=G.players.findIndex(pl=>pl.items.length<G.limit);if(f>=0)G.sel=f}
+  if(G.players.every(pl=>pl.items.length>=G.limit))return showResults();
+  for(let k=1;k<=n;k++){const j=(G.idx+k)%n;if(!G.sold[j]){G.idx=j;G.amt=1;save();return renderGame()}}
+  showResults()}
+$('undo').onclick=()=>{clearTimeout(advT);advT=null;const i=G.hist.pop();if(i==null)return;const s=G.sold[i],pl=G.players[s.p];
+  pl.budget+=s.price;const k=pl.items.map(x=>x.n).lastIndexOf(itemAt(i).n);if(k>=0)pl.items.splice(k,1);
+  delete G.sold[i];G.idx=i;save();renderGame();toast('Son satış geri alındı')};
+$('reset').onclick=e=>twoStep(e.target,()=>startGame(G.pack,G.tab));
+$('shuffleBtn').onclick=()=>{const p=pack();if(!p)return;
+  if(!Object.keys(G.sold).length){G.ord=pickSet(p,G.ord.length);G.idx=0;G.rev={};G.amt=1;save();renderGame();toast('Kartlar karıştırıldı: yeni bir set geldi')}
+  else{const left=G.ord.map((x,k)=>k).filter(k=>!G.sold[k]&&k!==G.idx);if(!left.length)return toast('Karıştırılacak madde kalmadı');
+    const vals=shuffleArr(left.map(k=>G.ord[k]));left.forEach((k,j)=>{G.ord[k]=vals[j];delete G.rev[k]});save();renderGame();toast('Kalan kartların sırası karıştırıldı')}};
+let paused=null;
+function leaveGame(){if(!G)return;curTab=G.tab;if(Object.keys(G.sold).length<G.ord.length)paused=G;G=null}
+$('toMenu').onclick=()=>{leaveGame();save();show()};
+$('backMode').onclick=()=>{picking=false;mode=null;save();show()};
+$('uniBack').onclick=()=>{picking=false;$('uniPick').classList.add('hide');try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}};
+document.querySelector('.brand').onclick=()=>{if(G)leaveGame();picking=false;mode=null;save();show()};
+$('resumeBtn').onclick=()=>{if(!paused)return;G=paused;paused=null;save();show()};
+$('resumeDrop').onclick=()=>{paused=null;show()};
+let curView=null;
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v===curView)return;
+  if(v==='secim'){if(G)leaveGame();picking=false;mode=null}
+  else if(v==='menu'){if(G)leaveGame();if(!mode){location.replace('#secim');return}}
+  else if(v==='oyun'){if(!G&&paused){G=paused;paused=null}else if(!G){location.replace('#'+(mode?'menu':'secim'));return}}
+  else return;
+  save();show()});
+function showLabels(){const p=pack();
+  modal(`<h2>Etiketler</h2><p class="muted" style="margin:0">Sunucu listesi: tüm gerçek isimler.</p><table class="sheet">${G.ord.map((_,i)=>itemAt(i)).map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.n)}</b>${x.h?`<br><span class="muted">${esc(x.h)}</span>`:''}</td></tr>`).join('')}</table><div class="row" style="margin-top:12px"><button data-close>Kapat</button></div>`)}
+$('labels').onclick=showLabels;
+function openFullList(){
+  const p=pack(),locked=Object.keys(G.sold).length>0;let pick=[...G.ord],q='';
+  const need=()=>Math.max(G.players.length,Math.min(p.items.length,Math.max(10,G.players.length*DB.set.limit)));
+  const row=(i,inGame)=>{const x=p.items[i];return `<li class="${inGame?'sel':''}"><span><b>${esc(x.n)}</b>${x.h?`<small>${esc(x.h)}</small>`:''}</span>${locked?'':inGame?`<button data-rm="${i}">Çıkar</button>`:`<button data-add="${i}" ${pick.length>=need()?'disabled':''}>Ekle</button>`}</li>`};
+  const draw=()=>{const rest=p.items.map((_,i)=>i).filter(i=>!pick.includes(i)&&(!q||(p.items[i].n+' '+p.items[i].h).toLocaleLowerCase('tr').includes(q)));
+    $('flBody').innerHTML=`<h3>Bu oyundaki maddeler (${pick.length}/${need()})</h3><ul>${pick.map(i=>row(i,true)).join('')}</ul>
+      <h3>Paketteki diğer maddeler (${p.items.length-pick.length})</h3><input type="search" id="flQ" placeholder="Pakette ara" value="${esc(q)}" aria-label="Pakette ara"><ul style="margin-top:6px">${rest.map(i=>row(i,false)).join('')||'<li><span class="muted">Sonuç yok</span></li>'}</ul>`;
+    const f=$('flQ');f.oninput=()=>{q=f.value.trim().toLocaleLowerCase('tr');const pos=f.selectionStart;draw();const g=$('flQ');g.focus();try{g.setSelectionRange(pos,pos)}catch(_){}};
+    if(!locked)$('flSave').disabled=pick.length<need()};
+  modal(`<div class="fl"><h2>${esc(p.name)} · tüm liste</h2>
+    <p class="muted" style="margin:0">${locked?'Satış başladığı için liste artık değiştirilemez; sadece görüntüleyebilirsin.':`Pakette ${p.items.length} madde var; oyunda ${need()} tanesi kullanılır. Açık artırma başlamadan istemediğin maddeleri çıkarıp yerine başkalarını ekleyebilirsin.`}</p>
+    <div id="flBody"></div>
+    <div class="row" style="margin-top:14px">${locked?'':'<button class="pri" id="flSave">Bu listeyle oyna</button><button id="flRand">Boşlukları rastgele doldur</button><button id="flNew">Hepsini yeniden karıştır</button>'}<button data-close>Kapat</button></div></div>`);
+  $('flBody').addEventListener('click',e=>{const r=e.target.dataset.rm,a=e.target.dataset.add;
+    if(r!=null){pick=pick.filter(i=>i!==+r);draw()}if(a!=null&&pick.length<need()){pick.push(+a);draw()}});
+  if(!locked){
+    const shuffle=shuffleArr;
+    $('flRand').onclick=()=>{const rest=shuffle(p.items.map((_,i)=>i).filter(i=>!pick.includes(i)));while(pick.length<need()&&rest.length)pick.push(rest.pop());draw()};
+    $('flNew').onclick=()=>{pick=shuffle(p.items.map((_,i)=>i)).slice(0,need());draw()};
+    $('flSave').onclick=()=>{if(pick.length<need())return toast(`${need()-pick.length} madde daha seç ya da rastgele doldur`);
+      G.ord=shuffle([...pick]);G.idx=0;G.rev={};G.amt=1;save();close();renderGame();toast('Liste güncellendi, açık artırma bu maddelerle yapılacak')};
+  }
+  draw();
+}
+$('fullList').onclick=openFullList;
+try{new ResizeObserver(()=>document.body.style.setProperty('--barH',$('bar').offsetHeight+'px')).observe($('bar'))}catch(_){}
+function resultText(){return G.players.map(pl=>`${pl.name} (kalan ${pl.budget}$)\n`+(pl.items.map(x=>`- ${x.n}: ${x.price}$`).join('\n')||'- hiçbir şey')).join('\n\n')}
+function showResults(){
+  modal(`<h2>${esc(pack().name)} · Sonuçlar</h2><div class="res">${G.players.map((pl,i)=>`<div class="pl" style="--c:${COLORS[i]};min-height:0"><div class="hd"><span class="nm">${esc(pl.name)}</span><span>harcadı ${G.budget-pl.budget}$</span></div><div class="bd"><div class="bud">${pl.budget}$</div><ul>${pl.items.map(x=>`<li><span>${esc(x.n)}</span><span>${x.price}$</span></li>`).join('')||'<li><span class="muted">Hiçbir şey almadı</span></li>'}</ul></div></div>`).join('')}</div>
+   <div class="row" style="margin-top:14px"><button class="pri" id="rAgain">Bu paketle yeni oyun</button><button id="rMenu">Kategoriye dön</button><button id="rCopy">Sonuçları kopyala</button><button data-close>Kapat</button></div>`);
+  $('rAgain').onclick=()=>{close();startGame(G.pack,G.tab)};
+  $('rMenu').onclick=()=>{close();curTab=G.tab;G=null;paused=null;save();show()};
+  $('rCopy').onclick=async()=>{try{await navigator.clipboard.writeText(resultText());toast('Kopyalandı')}catch(e){toast('Kopyalanamadı')}}}
+$('results').onclick=showResults;
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='Escape'){if(!$('modal').classList.contains('hide'))return close();if(G)$('toMenu').click();else if(mode)$('backMode').click();return}
+  if(!G||!$('modal').classList.contains('hide'))return;
+  if(e.key==='e'||e.key==='E')showLabels()});
+
+function show(){
+  if(curTab>=DB.tabs.length)curTab=0;
+  if(G&&!mode)mode={type:'genel'};
+  const home=!G&&!mode;
+  if(!home&&!G&&!visible(DB.tabs[curTab]||{}))curTab=visIdx()[0]??-1;
+  $('home').classList.toggle('hide',!home);$('menu').classList.toggle('hide',home||!!G);$('game').classList.toggle('hide',!G);$('bar').classList.toggle('hide',!G);
+  $('modeBtn').textContent=!mode?'Mod seç':mode.type==='genel'?'Mod: Genel':'Mod: Üniversite';
+  $('modeBtn').classList.toggle('hide',home);
+  renderTabs();if(G)renderGame();else if(home){$('uniPick').classList.toggle('hide',!picking);renderHome()}else renderMenu();
+  document.body.classList.toggle('ingame',!!G);
+  const v=G?'oyun':home?'secim':'menu';
+  if(!home&&!G){const p=paused&&DB.tabs[paused.tab]?.packs[paused.pack];$('resume').classList.toggle('hide',!p);
+    if(p)$('resumeTxt').textContent=`Yarım kalan oyun: ${p.name} (${Object.keys(paused.sold).length}/${paused.ord.length} satıldı)`;
+    $('crumb').textContent=mode.type==='genel'?'Genel mod':'Üniversite modu';$('catLabel').textContent=mode.type==='genel'?'Kategori seç':'Üniversite seç'}
+  if(v!==curView){const first=curView===null;curView=v;
+    try{if(location.hash.slice(1)!==v){if(first)location.replace('#'+v);else location.hash=v}}catch(_){}
+    try{window.scrollTo(0,0)}catch(_){}}
+}
+show();
+}
+</script>
+</body>
+</html>
