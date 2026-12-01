@@ -131,6 +131,7 @@ nav,.bar,.resume{--edge:#15121a}
 .side{display:flex;flex-direction:column;gap:14px}
 @media(max-width:820px){.arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:-1}}
 .pl{border:2.5px solid var(--edge);border-radius:16px;background:var(--card);min-height:180px;box-shadow:var(--sh);overflow:hidden}
+.pl{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pl .hd{background:var(--c);color:#fff;padding:10px 14px;font-weight:700;font-size:16px;border-bottom:2.5px solid var(--edge);display:flex;justify-content:space-between;gap:8px}
 .pl .bd{padding:10px 14px 14px}
 .pl.sel{transform:translateY(-3px);box-shadow:4px 7px 0 var(--edge),0 0 0 4px var(--sun)}
@@ -846,7 +847,7 @@ function renderGame(){
   $('gTitle').textContent=p.name;
   $('gSub').textContent=`${DB.tabs[G.tab].name} · herkes ${G.limit} ${pack().u||DB.tabs[G.tab].unit||'madde'}${G.hidden?' · gizli oyun, ✎ ile gerçek isim':''}`;
   $('gCount').textContent=`Satılan ${Object.keys(G.sold).length} / ${N}`;
-  const card=(pl,i)=>`<div class="pl ${G.sel===i&&!sold?'sel':''}" style="--c:${COLORS[i]}"><div class="hd"><button class="nmb" data-ren="${i}" title="İsmi değiştir">${esc(pl.name)} ✎</button><span>${pl.items.length}/${G.limit}</span></div>
+  const card=(pl,i)=>`<div class="pl ${G.sel===i&&!sold?'sel':''}" data-pick="${i}" style="--c:${COLORS[i]}"><div class="hd"><button class="nmb" data-ren="${i}" title="İsmi değiştir">${esc(pl.name)} ✎</button><span>${pl.items.length}/${G.limit}</span></div>
     <div class="bd"><div class="bud">${pl.budget}₺</div>
     <ul>${pl.items.map(x=>`<li><span>${esc(x.n)}</span><span>${x.price}₺</span></li>`).join('')||'<li><span class="muted">Henüz bir şey almadı</span><span></span></li>'}</ul></div></div>`;
   const half=Math.ceil(G.players.length/2);
@@ -871,7 +872,8 @@ function startRename(i){const host=document.querySelector(`[data-ren="${i}"]`);i
   host.replaceWith(inp);inp.focus();inp.select();let done=false;
   const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v){G.players[i].name=v;if(DB.set.players[i]!=null)DB.set.players[i]=v;save()}renderGame()};
   inp.onkeydown=e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}
-['left','right'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-ren]');if(b)startRename(+b.dataset.ren)}));
+['left','right'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-ren]');if(b)return startRename(+b.dataset.ren);if(e.target.closest('input'))return;
+  const c=e.target.closest('[data-pick]');if(!c)return;const w=$('who').querySelector(`[data-w="${c.dataset.pick}"]`);if(!w||w.disabled)return;G.sel=+c.dataset.pick;save();renderGame()}));
 $('who').onclick=e=>{const w=e.target.dataset.w;if(w!=null){G.sel=+w;save();renderGame()}};
 $('dots').onclick=e=>{const d=e.target.dataset.d;if(d!=null){G.idx=+d;G.amt=1;save();renderGame()}};
 $('minus').onclick=()=>{G.amt=Math.max(0,G.amt-1);save();renderGame()};
