@@ -280,7 +280,7 @@ const KEY='acikartirma-v2';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const P=(name,lines)=>({id:uid(),name,items:lines.map(l=>{const i=l.indexOf('|');return i<0?{n:l.trim(),h:''}:{n:l.slice(0,i).trim(),h:l.slice(i+1).trim()}})});
 
-const CONTENT_VER=25;
+const CONTENT_VER=26;
 const OLD_DEFAULTS=['Öğrenci Hayatı','Karışık Yıldızlar 1','Karışık Yıldızlar 2','Karışık Yıldızlar 3','Karışık Yıldızlar 4','Efsaneler ve Ortalamalar',"Süper Lig'e Uğrayanlar",'Premier Lig Hatırası','Gün Tabağı','Pizza Çeşitleri','Araba Markaları','İstanbul Üniversiteleri','Anadolu Üniversiteleri','YTÜ Bölümleri','Gün Tabağı: Tuzlular','Gün Tabağı: Tatlılar','Avrupa Ülkeleri','Asya Ülkeleri','Amerika ve Afrika','Kadın Türk Ünlüler','Erkek Türk Ünlüler','Şampiyonlar Ligi Kazananlar 1','Şampiyonlar Ligi Kazananlar 2','Şampiyonlar Ligi Kazanamayanlar','Premier Lig Kazananlar','Premier Lig Kazanamayanlar','Dünya Kupası Kazananlar','Dünya Kupası Kazanamayanlar','EURO Kazananlar','Ballon d\'Or Kazananlar','Süper Lig Şampiyonları','Süper Lig Kazanamayanlar','Avrupa\'daki Türkler'];
 const DEFAULT=()=>({ver:CONTENT_VER,unis:["YTÜ", "İTÜ", "Boğaziçi", "ODTÜ", "Bilkent", "Hacettepe", "Koç", "Sabancı"],tabs:[
  {id:uid(),name:'Yemeğini İnşa Et',unit:'yemek',desc:'Herkes kendi menüsünü kurar; en iyi sofrayı kuran kazanır.',packs:[
@@ -567,7 +567,7 @@ const DEFAULT=()=>({ver:CONTENT_VER,unis:["YTÜ", "İTÜ", "Boğaziçi", "ODTÜ"
   P('Yabancı Filmler',['The Godfather','Cats','Inception','Titanic','Morbius','Interstellar','The Shawshank Redemption','Sharknado','The Dark Knight','Forrest Gump','Fast & Furious 9','Shrek','Avatar',"Pulp Fiction","Fight Club","The Matrix","Gladiator","Joker","Parasite","The Lord of the Rings","Harry Potter ve Felsefe Taşı","Toy Story","The Lion King","Batman & Robin","Catwoman","The Room","Disaster Movie","Twilight","Barbie","Oppenheimer","Jaws","Home Alone","The Emoji Movie","Dragonball Evolution"]),
   P('Süper Kahramanlar',['Superman','Matter-Eater Lad','Batman','Spider-Man','Aquaman','Wonder Woman','Dazzler','Iron Man','Flash','Arm-Fall-Off-Boy','Green Lantern','Hulk','Shazam','Robin',"Captain Marvel","Green Arrow","Cyborg","Martian Manhunter","Black Panther","Booster Gold","Blue Beetle","Plastic Man","Hawkman","Supergirl","Batgirl","Static Shock","Invincible","Hellboy","The Tick","Bouncing Boy"]),
   P('Marvel Karakterleri',['Iron Man','Howard the Duck','Spider-Man','Thor','Squirrel Girl','Captain America','Hawkeye','Hulk','Doctor Strange','Ant-Man','Wolverine','Black Widow','Deadpool','Groot',"Scarlet Witch","Vision","Falcon","Winter Soldier","Star-Lord","Gamora","Rocket","Drax","Black Panther","Captain Marvel","Silver Surfer","Daredevil","Moon Knight","Storm","Cyclops","Jean Grey","Ghost Rider","Blade","Punisher","Nick Fury","Ms. Marvel","Wasp","Man-Thing","Forbush Man"])]},
- {id:uid(),name:'Kendi Oyunun',unit:'madde',desc:'Kendi paketlerini buraya ekle.',packs:[
+ {id:uid(),name:'Motorlu Araçlar',unit:'araç',desc:'Arabalar ve diğer motorlu araçlar.',packs:[
   P('Araba Markaları',['Toyota','Dacia','BMW','Lada','Mercedes-Benz','Tofaş','Porsche','Fiat','Tesla','Renault','Ferrari','Hyundai',"Audi","Volvo","Skoda","Peugeot","Citroën","Opel","Kia","Nissan","Mazda","Suzuki","Jeep","Land Rover","Lamborghini","Bugatti","TOGG","Chery","BYD","Proton","SsangYong","Seat","Mini","Alfa Romeo","Maserati","Rolls-Royce"])]}],
  set:{players:['Yarışmacı 1','Yarışmacı 2'],budget:20,limit:5}});
 
@@ -577,6 +577,7 @@ try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||!DB.tabs)DB=DEFAULT();
 else if((DB.ver||0)<CONTENT_VER){const D=DEFAULT();
   const norm=x=>String(x||'').trim().toLocaleLowerCase('tr').replace(/ü/g,'u');
+  DB.tabs.forEach(t=>{if(t.name==='Kendi Oyunun'){t.name='Motorlu Araçlar';t.unit='araç';t.desc='Arabalar ve diğer motorlu araçlar.'}});
   DB.tabs.forEach(t=>t.packs=t.packs.filter(p=>!OLD_DEFAULTS.includes(p.name)));
   const findPack=n=>{for(const t of DB.tabs){const p=t.packs.find(q=>q.name===n);if(p)return p}};
   D.tabs.forEach((dt,di)=>{let t=DB.tabs.find(x=>norm(x.name)===norm(dt.name));
