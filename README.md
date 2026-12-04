@@ -7,7 +7,6 @@
 [![Hemen oyna](https://img.shields.io/badge/▶_HEMEN_OYNA-ffd23f?style=for-the-badge&labelColor=15121a&color=ffd23f)](https://sattimgittioyun.com/)
 
 ![Oyuncu](https://img.shields.io/badge/oyuncu-2–4-4fb3ff?style=flat-square&labelColor=15121a)
-![Kurulum](https://img.shields.io/badge/kurulum-yok-7ad36b?style=flat-square&labelColor=15121a)
 ![Hesap](https://img.shields.io/badge/hesap-gerekmez-ff8fc4?style=flat-square&labelColor=15121a)
 ![Dil](https://img.shields.io/badge/dil-Türkçe-ff5a36?style=flat-square&labelColor=15121a)
 
