@@ -285,6 +285,15 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
 <div class="toast" id="toast"></div>
 
 <script>
+/* ==== ADRES ÇUBUĞU İSİMLERİ ====
+   Sitenin adresinde # işaretinden sonra görünen yazılar. Sadece sağdaki tırnak içindekileri değiştir
+   (küçük harf, boşluksuz, Türkçe karaktersiz yazmak en güvenlisi). Üçü birbirinden farklı olmalı. */
+const ROUTES={
+  secim:'secim',   // başlangıç ekranı (mod seçimi)
+  menu:'menu',     // kategori ve paket seçimi
+  oyun:'oyun'      // açık artırma ekranı
+};
+
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -951,11 +960,11 @@ document.querySelector('.brand').onclick=()=>{if(G)leaveGame();picking=false;mod
 $('resumeBtn').onclick=()=>{if(!paused)return;G=paused;paused=null;save();show()};
 $('resumeDrop').onclick=()=>{paused=null;show()};
 let curView=null;
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v===curView)return;
+const viewOf=h=>Object.keys(ROUTES).find(k=>ROUTES[k]===h);
+window.addEventListener('hashchange',()=>{const v=viewOf(location.hash.slice(1));if(!v||v===curView)return;
   if(v==='secim'){if(G)leaveGame();picking=false;mode=null}
-  else if(v==='menu'){if(G)leaveGame();if(!mode){location.replace('#secim');return}}
-  else if(v==='oyun'){if(!G&&paused){G=paused;paused=null}else if(!G){location.replace('#'+(mode?'menu':'secim'));return}}
-  else return;
+  else if(v==='menu'){if(G)leaveGame();if(!mode){location.replace('#'+ROUTES.secim);return}}
+  else if(v==='oyun'){if(!G&&paused){G=paused;paused=null}else if(!G){location.replace('#'+ROUTES[mode?'menu':'secim']);return}}
   save();show()});
 function showLabels(){const p=pack();
   modal(`<h2>Etiketler</h2><p class="muted" style="margin:0">Sunucu listesi: tüm gerçek isimler.</p><table class="sheet">${G.ord.map((_,i)=>itemAt(i)).map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.n)}</b>${x.h?`<br><span class="muted">${esc(x.h)}</span>`:''}</td></tr>`).join('')}</table><div class="row" style="margin-top:12px"><button data-close>Kapat</button></div>`)}
@@ -1023,7 +1032,7 @@ function show(){
     if(p)$('resumeTxt').textContent=`Yarım kalan oyun: ${p.name} (${Object.keys(paused.sold).length}/${paused.ord.length} satıldı)`;
     $('crumb').textContent=mode.type==='genel'?'Mod: Genel':'Mod: Üniversite';$('catLabel').textContent=mode.type==='genel'?'Kategori seç':'Üniversite seç'}
   if(v!==curView){const first=curView===null;curView=v;
-    try{if(location.hash.slice(1)!==v){if(first)location.replace('#'+v);else location.hash=v}}catch(_){}
+    try{if(location.hash.slice(1)!==ROUTES[v]){if(first)location.replace('#'+ROUTES[v]);else location.hash=ROUTES[v]}}catch(_){}
     try{window.scrollTo(0,0)}catch(_){}}
 }
 show();
