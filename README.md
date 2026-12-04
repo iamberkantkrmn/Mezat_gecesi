@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Son Teklif: arkadaşlarla açık artırma oyunu" width="100%">
+<img src="assets/banner.svg" alt="Sattım Gitti: arkadaşlarla açık artırma oyunu" width="100%">
 
 ### Herkesin bütçesi aynı. Maddeler sırayla geliyor. En iyi seti kim toplayacak?
 
-[![Hemen oyna](https://img.shields.io/badge/▶_HEMEN_OYNA-ffd23f?style=for-the-badge&labelColor=15121a&color=ffd23f)](https://iamberkantkrmn.github.io/Son_teklif/)
+[![Hemen oyna](https://img.shields.io/badge/▶_HEMEN_OYNA-ffd23f?style=for-the-badge&labelColor=15121a&color=ffd23f)](https://sattimgittioyun.com/)
 
 ![Oyuncu](https://img.shields.io/badge/oyuncu-2–4-4fb3ff?style=flat-square&labelColor=15121a)
 ![Kurulum](https://img.shields.io/badge/kurulum-yok-7ad36b?style=flat-square&labelColor=15121a)
@@ -17,7 +17,7 @@
 
 ## 🔨 Nedir bu?
 
-**Son Teklif**, arkadaş ortamında tek ekrandan oynanan bir **açık artırma oyunu**. Her yarışmacı aynı parayla başlar. Ekrana sırayla bir futbolcu, bir yemek, bir dizi ya da kampüsteki bir kafe gelir. En yüksek teklifi veren alır.
+**Sattım Gitti**, arkadaş ortamında tek ekrandan oynanan bir **açık artırma oyunu**. Her yarışmacı aynı parayla başlar. Ekrana sırayla bir futbolcu, bir yemek, bir dizi ya da kampüsteki bir kafe gelir. En yüksek teklifi veren alır.
 
 İşin püf noktası şu: Paketlerde iyi maddelerin arasına **bilerek kötü seçenekler** de konmuş. Paranı ilk gelen maddeye mi harcarsın, yoksa sonrası için mi saklarsın? Kötü bir madde gelirse onu rakibine **zorla verebilirsin** de. 😈
 
@@ -38,9 +38,10 @@ Herkes hakkını doldurunca oyun biter. En iyi seti kimin topladığına **birli
 
 ## ✨ Özellikler
 
-- 🏷️ **Hazır paketler:** Yemekler, futbolcular, ünlüler, ülkeler, diziler, filmler ve üniversitelere özel bölüm, fakülte ve mekân paketleri.
+- 🏷️ **Hazır paketler:** Yemekler, futbolcular, ünlüler, ülkeler, diziler, filmler, sosyal medya uygulamaları, araba markaları ve üniversitelere özel bölüm, fakülte ve mekân paketleri.
 - 🎓 **Üniversite modu:** Okulunu seç, o okula özel paketlerle oyna. Listede yoksa kendin ekle.
 - 😈 **Zorla ver:** Kötü bir maddeyi rakibine kakala. Parasını sen ödersin ama onun bir hakkı dolar.
+- 📝 **Tüm liste:** Açık artırma başlamadan oyundaki maddeleri gör, istemediğini çıkar ya da kendi maddeni yaz.
 - 🙈 **Gizli oyun:** Maddenin ismi yerine sadece ipucu görünür, isim satıştan sonra açılır.
 - 🔀 **Her oyun farklı:** Son oyunlarda çıkan maddeler geri planda tutulur, aynı paketi tekrar açtığında yeni maddelerle karşılaşırsın.
 - ↶ **Geri al:** Yanlış kişiye ya da yanlış fiyata yapılan satışı tek dokunuşla iptal et.
@@ -121,6 +122,7 @@ Bütün oyun **tek bir HTML dosyası** (`index.html`). Kütüphane, derleme adı
 ```text
 .
 ├── index.html        # oyunun tamamı
+├── CNAME             # özel alan adı (sattimgittioyun.com)
 ├── assets/
 │   └── banner.svg    # bu sayfadaki afiş
 └── README.md
@@ -128,7 +130,7 @@ Bütün oyun **tek bir HTML dosyası** (`index.html`). Kütüphane, derleme adı
 
 **Bilgisayarında çalıştırmak için** depoyu indir ve `index.html` dosyasını tarayıcıda aç. Hepsi bu.
 
-**Yayın:** Site GitHub Pages üzerinden yayında. `main` dalındaki `index.html` güncellendiğinde site de birkaç dakika içinde güncellenir.
+**Yayın:** Site GitHub Pages üzerinden [sattimgittioyun.com](https://sattimgittioyun.com/) adresinde yayında. `main` dalındaki `index.html` güncellendiğinde site de birkaç dakika içinde güncellenir.
 
 ## 🤝 Katkı
 
@@ -138,6 +140,6 @@ Yeni paket fikrin mi var, bir hata mı buldun? Bir [Issue](../../issues) aç ya 
 
 ---
 
-**Tok! Tok! Tok!** Satıldı. 🔨
+**Tok! Tok! Tok!** Sattım gitti! 🔨
 
 </div>

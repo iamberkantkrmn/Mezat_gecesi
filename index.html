@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Son Teklif</title>
+<title>Sattım Gitti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* SON TEKLİF — VOICE: gürültülü, şakacı bir mahalle mezatı; arkadaş arası yarışma gecesi
+/* SATTIM GİTTİ — VOICE: gürültülü, şakacı bir mahalle mezatı; arkadaş arası yarışma gecesi
    IDEA: mezatta ürüne asılan karton fiyat etiketi; her lot ipli bir etiket, paketler numaralı biletler
    PICTURE: ortada delikli, ipe asılı kocaman etiket kartı; yanlarda kalın çerçeveli renkli yarışmacı kürsüleri
    COLOUR and TYPE: güneş sarısı bant, mürekkep siyahı kalın çizgiler ve sert gölgeler, domates/mavi/yeşil/mor yarışmacılar; Bungee başlık + Rubik metin
@@ -208,7 +208,7 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
 </head>
 <body>
 <nav>
-  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h14l8 8v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff" stroke="#15121a" stroke-width="2.5"/><circle cx="20" cy="11" r="2.6" fill="#ffd23f" stroke="#15121a" stroke-width="2"/><path d="M9 18h11M9 23h7" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/></svg>SON TEKLİF</span>
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h14l8 8v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff" stroke="#15121a" stroke-width="2.5"/><circle cx="20" cy="11" r="2.6" fill="#ffd23f" stroke="#15121a" stroke-width="2"/><path d="M9 18h11M9 23h7" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/></svg>SATTIM GİTTİ</span>
   <button id="modeBtn">Mod seç</button>
   <span class="grow"></span>
   <button id="settingsBtn" title="Ayarlar">⚙ Ayarlar</button>
@@ -676,9 +676,9 @@ function openPackEditor(i){
     save();close();show();toast(dt!==t||i<0&&dt!==t?`"${name}" → ${dt.name} kategorisine taşındı`:'Kaydedildi')};
   if(i>=0)$('pDel').onclick=e=>twoStep(e.target,()=>{t.packs.splice(i,1);save();close();show()});
 }
-const CODE='TEKLIF1:';
+const CODE='SATTIM1:';
 function encodePack(p){const j=JSON.stringify({n:p.name,u:p.u||'',i:p.items.map(x=>x.h?[x.n,x.h]:[x.n])});return CODE+btoa(unescape(encodeURIComponent(j)))}
-function decodePack(txt){const m=String(txt).trim().replace(/\s+/g,'');const pre=m.includes(CODE)?CODE:'MEZAT1:',k=m.indexOf(pre);if(k<0)throw 0;
+function decodePack(txt){const m=String(txt).trim().replace(/\s+/g,'');const pre=[CODE,'TEKLIF1:','MEZAT1:'].find(x=>m.includes(x))||CODE,k=m.indexOf(pre);if(k<0)throw 0;
   const d=JSON.parse(decodeURIComponent(escape(atob(m.slice(k+pre.length)))));
   const clip=(x,n)=>String(x??'').slice(0,n).trim();
   const items=(Array.isArray(d.i)?d.i:[]).slice(0,500).map(a=>({n:clip(a[0],120),h:clip(a[1],200)})).filter(x=>x.n);
@@ -690,7 +690,7 @@ function shareCode(p){const code=encodePack(p);
   $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Kod kopyalandı')}catch(e){$('shCode').select();toast('Seçildi, elle kopyala')}}}
 function openImport(){
   modal(`<h2>Kodla paket ekle</h2><p class="muted" style="margin:0">Arkadaşının gönderdiği paylaşım kodunu yapıştır. Paket bu kategoriye (${esc(tab().name)}) eklenir.</p>
-   <textarea id="imCode" placeholder="TEKLIF1:..." style="min-height:140px"></textarea>
+   <textarea id="imCode" placeholder="SATTIM1:..." style="min-height:140px"></textarea>
    <div class="row" style="margin-top:12px"><button class="pri" id="imGo">Ekle</button><button data-close>Vazgeç</button></div>`);
   $('imGo').onclick=()=>{try{const p=decodePack($('imCode').value);p.edited=true;tab().packs.push(p);save();close();show();toast(`"${p.name}" eklendi (${p.items.length} madde)`)}catch(e){toast('Kod okunamadı, tamamını kopyaladığından emin ol')}}}
 function openGuide(){
@@ -698,7 +698,7 @@ function openGuide(){
   <div class="toc"><a href="#g-oyun">Oyunun amacı</a><a href="#g-basla">Başlarken</a><a href="#g-mezat">Açık artırma</a><a href="#g-dugme">Düğmeler</a><a href="#g-ayar">Ayarlar ve kurallar</a><a href="#g-icerik">Kendi içeriğin</a><a href="#g-yedek">Yedek ve paylaşım</a><a href="#g-sss">Sık sorulanlar</a></div>
 
   <h3 id="g-oyun">Oyunun amacı</h3>
-  <p>Son Teklif, en az iki kişiyle oynanan bir açık artırma oyunudur. Her yarışmacı aynı bütçeyle başlar (varsayılan 20₺). Ekrana sırayla gelen maddeler (bir futbolcu, bir yemek, bir üniversite mekânı…) en yüksek teklifi verene satılır. Herkes hakkını doldurduğunda oyun biter ve en iyi seti kimin topladığına birlikte karar verirsiniz.</p>
+  <p>Sattım Gitti, en az iki kişiyle oynanan bir açık artırma oyunudur. Her yarışmacı aynı bütçeyle başlar (varsayılan 20₺). Ekrana sırayla gelen maddeler (bir futbolcu, bir yemek, bir üniversite mekânı…) en yüksek teklifi verene satılır. Herkes hakkını doldurduğunda oyun biter ve en iyi seti kimin topladığına birlikte karar verirsiniz.</p>
   <p>Paketlerde iyi maddelerin arasına bilerek zayıf seçenekler de konmuştur. Bütçeyi doğru yönetmek ve tuzağa düşmemek oyunun özüdür.</p>
 
   <h3 id="g-basla">Başlarken</h3>
