@@ -120,10 +120,16 @@ Bütün oyun **tek bir HTML dosyası** (`index.html`). Kütüphane, derleme adı
 
 ```text
 .
-├── index.html        # oyunun tamamı
-├── CNAME             # özel alan adı (sattimgittioyun.com)
+├── index.html              # oyunun tamamı
+├── CNAME                   # özel alan adı (sattimgittioyun.com)
+├── robots.txt              # arama motorları için
+├── sitemap.xml             # Google site haritası
+├── favicon.ico             # sekme simgesi
 ├── assets/
-│   └── banner.svg    # bu sayfadaki afiş
+│   ├── banner.svg          # bu sayfadaki afiş
+│   ├── og-image.png        # link paylaşılınca çıkan görsel
+│   ├── favicon.svg         # sekme simgesi (yüksek çözünürlük)
+│   └── apple-touch-icon.png  # telefon ana ekranı simgesi
 └── README.md
 ```
 
