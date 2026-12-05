@@ -37,6 +37,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .big,h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+/* Bungee küçük "i"yi noktasız gösteriyor; Türkçe büyük harfe çevirince i → İ olur (html lang="tr") */
+.big,h1,h2,.brand,.catlabel,.mode b,.guide h3,.fl h3,.count,.lot .nmx,.lot .badge,.lot .tur{text-transform:uppercase}
 h1{font-size:clamp(28px,5vw,46px);text-wrap:balance}
 h2{font-size:22px}
 button,input,textarea{font:inherit;font-size:16px;color:inherit}
@@ -63,9 +65,18 @@ nav .grow{flex:1}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:0 0 26px}
 @media(max-width:600px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cats button{--cb:#2e6bff;min-height:64px;display:flex;flex-direction:row;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;text-align:left;background:var(--card);color:var(--ink);border-color:var(--edge);box-shadow:2px 2px 0 var(--edge)}
-.cats button:before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--cb);border:2px solid #15121a}
 .cats button span{font-size:16px;line-height:1.2;flex:1;min-width:0}
-.cats button>i{display:none}
+/* kategori kartı = mezat bileti: solda renkli ikon karesi, kesik çizgi, sağda ad */
+.ci{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--cb,#ffd23f);border:2.5px solid #15121a;box-shadow:2px 2px 0 #15121a}
+.ci svg{width:70%;height:70%}
+.cats button{min-height:84px;gap:12px;padding:10px 14px 10px 12px;box-shadow:3px 3px 0 var(--edge)}
+.cats button>span{border-left:2.5px dashed var(--soft);padding:4px 0 4px 12px}
+.cats button.add>span{border:0;padding:0;flex:none}
+@media(min-width:900px){.cats{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.cats button{min-height:100px}.cats .ci{width:62px;height:62px}.cats button span{font-size:17px}}
+@media(max-width:600px){.cats button{flex-direction:column;align-items:flex-start;gap:8px;min-height:108px;padding:10px 12px}.cats button>span{border-left:0;border-top:2.5px dashed var(--soft);padding:8px 0 0;width:100%}.cats .ci{width:44px;height:44px}.cats button.add{align-items:center}}
+.cathead{display:flex;align-items:center;gap:12px;margin:22px 0 14px}.cathead .cattitle{margin:0}
+.cathead .ci{width:46px;height:46px;background:var(--sun)}
+.pvhead h1{flex:1}.pvhead .ci{width:56px;height:56px}
 .cats button small{display:none}
 .cats button.on small{color:var(--sunInk);opacity:.75}
 .cattitle{margin:22px 0 14px}
@@ -76,7 +87,7 @@ nav .grow{flex:1}
 .cats button:nth-child(4n+1){--cb:#ff5a36}.cats button:nth-child(4n+2){--cb:#2e6bff}.cats button:nth-child(4n+3){--cb:#16a065}.cats button:nth-child(4n){--cb:#8f5cff}
 .cats button.on{}
 .cats button.add{justify-content:center;border-style:dashed;border-color:var(--soft);background:transparent;box-shadow:none;color:var(--ink)}
-.cats button.add:before{display:none}
+.cats button.add .ci{display:none}
 nav>button{background:#fff;color:var(--sunInk);min-height:36px;padding:0 12px;font-size:14px;box-shadow:2px 2px 0 #15121a}
 .wrap{max-width:1280px;margin:0 auto;padding:26px max(3vw,12px) 120px}
 /* menü: biletler */
@@ -228,6 +239,76 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* başlangıç: tanıtım alanı (başlık + mezat sahnesi) */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center}
+.htitle{font-size:clamp(34px,4.8vw,60px);line-height:1}
+.htitle span{display:block;font-size:.5em;color:var(--soft);margin-bottom:8px}
+.hsub{margin:12px 0 0;font-size:17px}
+.hchips{list-style:none;padding:0;margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.hchips li{display:flex;align-items:center;gap:6px;border:2px solid var(--edge);border-radius:99px;padding:3px 12px 3px 8px;font-size:14px;font-weight:700;background:var(--card)}
+.hchips li:before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--edge);background:#ff5a36}
+.hchips li:nth-child(2):before{background:#2e6bff}.hchips li:nth-child(3):before{background:#16a065}
+.stage{position:relative;height:230px;width:100%;max-width:440px;justify-self:center}
+.hlot{position:absolute;left:50%;top:40px;width:230px;height:150px;margin-left:-115px;background:var(--tag);border:3px solid var(--edge);border-radius:16px;box-shadow:5px 5px 0 var(--edge);transform:rotate(-1.2deg);transform-origin:50% -34px;animation:swing 3.2s ease-in-out infinite}
+.hlot:before{content:"";position:absolute;left:50%;top:12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);border:3px solid var(--edge)}
+.hlot:after{content:"";position:absolute;left:50%;top:-40px;width:3px;height:54px;margin-left:-1.5px;background:var(--edge)}
+.hit{position:absolute;left:10px;right:10px;top:34px;bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;opacity:0;animation:hit 9s infinite both}
+.hit:nth-child(2){animation-delay:3s}.hit:nth-child(3){animation-delay:6s}
+.hit b{font:400 26px/1.05 Bungee,sans-serif;color:var(--ink)}
+.hit small{font-size:14px;font-weight:500;color:var(--soft)}
+@keyframes hit{0%{opacity:0;transform:translateY(10px)}3%,30%{opacity:1;transform:none}33.3%,100%{opacity:0;transform:translateY(-6px)}}
+.bub{--r:-6deg;position:absolute;left:2px;top:46px;font:400 18px/1 Bungee,sans-serif;color:#fff;background:#2e6bff;border:2.5px solid var(--edge);border-radius:12px;padding:8px 10px;box-shadow:3px 3px 0 var(--edge);opacity:0;animation:bub 3s infinite both}
+.bub:after{content:"";position:absolute;bottom:-8px;left:14px;width:11px;height:11px;background:inherit;border:solid var(--edge);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.bub.b2{--r:5deg;left:auto;right:2px;top:136px;background:#16a065;animation-name:bub2}
+.bub.b2:after{left:auto;right:14px}
+@keyframes bub{0%,12%{opacity:0;transform:scale(.4) rotate(var(--r))}17%,86%{opacity:1;transform:scale(1) rotate(var(--r))}92%,100%{opacity:0;transform:scale(1) rotate(var(--r))}}
+@keyframes bub2{0%,36%{opacity:0;transform:scale(.4) rotate(var(--r))}41%,86%{opacity:1;transform:scale(1) rotate(var(--r))}92%,100%{opacity:0;transform:scale(1) rotate(var(--r))}}
+.gavel{position:absolute;left:50%;top:-4px;margin-left:62px;width:100px;height:100px;transform-origin:87% 84%;transform:rotate(14deg);animation:strike 3s infinite both}
+.gavel [stroke]{stroke:var(--edge)}
+@keyframes strike{0%,60%{transform:rotate(14deg)}70%{transform:rotate(30deg)}76%{transform:rotate(-12deg)}84%,100%{transform:rotate(14deg)}}
+.tok{position:absolute;left:50%;top:22px;margin-left:30px;font:400 22px/1 Bungee,sans-serif;color:#ff5a36;-webkit-text-stroke:1.5px var(--edge);opacity:0;animation:tok 3s infinite both;z-index:1}
+@keyframes tok{0%,74%{opacity:0;transform:scale(.3) rotate(-10deg)}78%{opacity:1;transform:scale(1.15) rotate(-10deg)}88%{opacity:1;transform:scale(1) rotate(-10deg)}95%,100%{opacity:0;transform:scale(1) rotate(-10deg)}}
+@media(max-width:600px){
+ .hero{grid-template-columns:minmax(0,1fr);gap:4px}
+ .htitle{font-size:clamp(28px,8.6vw,40px)}.hsub{margin-top:8px;font-size:16px}.hchips{margin-top:10px}
+ .stage{height:190px}
+ .hlot{top:34px;width:200px;height:128px;margin-left:-100px}
+ .hit{top:30px}.hit b{font-size:22px}.hit small{font-size:13px}
+ .bub{top:40px;font-size:16px;padding:7px 9px}.bub.b2{top:118px}
+ .gavel{margin-left:52px;width:84px;height:84px;top:-2px}.tok{margin-left:22px;top:18px;font-size:19px}
+ #home .modes{gap:14px;margin-top:12px}
+ #home .mode{min-height:96px;padding:16px 18px;gap:6px;box-shadow:4px 4px 0 var(--edge)}
+ #home .mode svg{width:50px;height:50px;top:12px;right:12px}
+ #home .mode b{font-size:26px}#home .mode span{font-size:14.5px}
+ #home .howto{margin-top:16px}
+}
+@media(prefers-reduced-motion:reduce){.hit:first-child{opacity:1;transform:none}.bub{opacity:1;transform:rotate(var(--r))}}
+/* başlangıç: hızlı başla + kayan bant */
+.quick{margin-top:26px}.qh{font-size:18px;margin:0 0 10px}
+.qbtns{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.qbtns button{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px 8px 10px;text-align:left;border-radius:14px}
+.qbtns button>span{display:flex;flex-direction:column;font-size:16px;line-height:1.2;border-left:2.5px dashed var(--soft);padding:4px 0 4px 12px}
+.qbtns small{font-size:12.5px;font-weight:500;color:var(--soft)}
+.qbtns .ci{width:46px;height:46px}
+/* "Mezatta" panosu: solda sabit sarı etiket, sağda kayan fiyat etiketleri */
+.ticker{display:flex;align-items:stretch;margin-top:28px;background:var(--card);border:2.5px solid var(--edge);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
+.tklbl{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--sun);color:var(--sunInk);border-right:2.5px solid var(--edge);font:400 14px/1 Bungee,sans-serif}
+.tklbl i{width:10px;height:10px;border-radius:50%;background:#ff5a36;border:2px solid #15121a;animation:live 1.6s ease-in-out infinite}
+@keyframes live{50%{opacity:.25}}
+.tkwin{flex:1;min-width:0;overflow:hidden;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.tk{display:flex;width:max-content;align-items:center;white-space:nowrap;animation:tick 80s linear infinite}
+.tk .tg{position:relative;margin-right:10px;padding:5px 11px 5px 22px;background:var(--tag);border:2px solid var(--edge);border-radius:8px;font-size:14px;font-weight:700;line-height:1.2}
+.tk .tg:before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-5.5px;border-radius:50%;background:var(--card);border:2px solid var(--edge)}
+.ticker:hover .tk{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(max-width:600px){
+ .quick{margin-top:20px}.qh{font-size:16px}
+ .qbtns{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .qbtns button{flex-direction:column;align-items:flex-start;gap:6px;min-height:104px;padding:8px 10px}
+ .qbtns button>span{border-left:0;border-top:2.5px dashed var(--soft);padding:6px 0 0;width:100%;font-size:14px}
+ .qbtns .ci{width:38px;height:38px}
+ .ticker{margin-top:22px}.tklbl{padding:0 10px;font-size:12px}.tkwin{padding:10px 0}.tk .tg{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -240,8 +321,23 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
 </nav>
 <main class="wrap">
   <section id="home" class="hide">
-    <h1>Bu gece kim oynuyor?</h1>
-    <p class="muted" style="margin:8px 0 0">Bir mod seç, oyun başlasın.</p>
+    <div class="hero">
+      <div class="herotxt">
+        <h1 class="htitle" aria-label="Bir, iki… Sattım gitti!"><span>BİR, İKİ…</span> SATTIM GİTTİ!</h1>
+        <p class="muted hsub">Bir mod seç, oyun başlasın.</p>
+        <ul class="hchips" aria-label="Oyun hakkında"><li>2–4 kişi</li><li>Tek telefon</li><li>Ücretsiz</li></ul>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="hlot">
+          <div class="hit"><b>MESSİ?</b><small>futbolcu</small></div>
+          <div class="hit"><b>LAHMACUN?</b><small>yemek</small></div>
+          <div class="hit"><b>ODTÜ ÇATI?</b><small>kampüs mekânı</small></div>
+        </div>
+        <span class="bub b1">3₺!</span><span class="bub b2">5₺!</span>
+        <span class="tok">TOK!</span>
+        <svg class="gavel" viewBox="4 4 56 56"><g transform="rotate(-40 34 28)"><rect x="30.5" y="27" width="7" height="31" rx="3" fill="#ff9f5a" stroke="#15121a" stroke-width="3"/><rect x="15" y="10" width="38" height="19" rx="5" fill="#ff5a36" stroke="#15121a" stroke-width="3.5"/><path d="M23 10v19M45 10v19" stroke="#15121a" stroke-width="3"/></g></svg>
+      </div>
+    </div>
     <div class="modes">
       <button class="mode g" data-mode="genel"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="#ffd23f" stroke="#15121a" stroke-width="4"/><path d="M42 8v34l24 20" stroke="#15121a" stroke-width="4" fill="none"/><circle cx="30" cy="34" r="5" fill="#ff5a36"/><circle cx="52" cy="28" r="5" fill="#ff5a36"/><circle cx="40" cy="58" r="5" fill="#ff5a36"/></svg><b>Genel</b><span>Yemek, futbol, ünlüler, diziler…</span></button>
       <button class="mode u" data-mode="uni"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M6 32 42 14l36 18-36 18z" fill="#ffd23f" stroke="#15121a" stroke-width="4" stroke-linejoin="round"/><path d="M20 40v18c8 8 36 8 44 0V40" fill="#fff" stroke="#15121a" stroke-width="4"/><path d="M74 34v22" stroke="#15121a" stroke-width="4"/><circle cx="74" cy="60" r="5" fill="#ff5a36" stroke="#15121a" stroke-width="3"/></svg><b>Üniversite</b><span>Fakülteler, bölümler, kampüs mekânları</span></button>
@@ -250,6 +346,8 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
       <ol class="steps" hidden><li><i>1</i><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="14" y="22" width="80" height="66" rx="6" fill="#ffd23f" stroke="#15121a" stroke-width="2.5"/><text x="54.0" y="60.4" font-size="15" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Genel</text><rect x="106" y="22" width="80" height="66" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="146.0" y="59.68" font-size="13" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Üniversite</text><circle cx="84" cy="80" r="5" fill="#ff5a36" fill-opacity=".9"/><circle cx="84" cy="80" r="10" fill="none" stroke="#ff5a36" stroke-width="2.5"/></svg><b>Modu seç</b><span>Arkadaşlarla oynuyorsan Genel, okula özel içerik için Üniversite. Yarışmacı sayısı, isimler ve bütçe ⚙ Ayarlar'da.</span></li><li><i>2</i><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="10" y="14" width="56" height="36" rx="6" fill="#ff9f5a" stroke="#15121a" stroke-width="2.5"/><text x="38.0" y="35.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Yemek</text><rect x="72" y="14" width="56" height="36" rx="6" fill="#7ad36b" stroke="#15121a" stroke-width="2.5"/><text x="100.0" y="35.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Futbol</text><rect x="134" y="14" width="56" height="36" rx="6" fill="#ff8fc4" stroke="#15121a" stroke-width="2.5"/><text x="162.0" y="35.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Ünlüler</text><rect x="10" y="60" width="56" height="36" rx="6" fill="#4fb3ff" stroke="#15121a" stroke-width="2.5"/><text x="38.0" y="81.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Ülkeler</text><rect x="72" y="60" width="56" height="36" rx="6" fill="#b99cff" stroke="#15121a" stroke-width="2.5"/><text x="100.0" y="81.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Dizi</text><rect x="134" y="60" width="56" height="36" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="162.0" y="81.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">+ Yeni</text><circle cx="122" cy="46" r="5" fill="#ff5a36" fill-opacity=".9"/><circle cx="122" cy="46" r="10" fill="none" stroke="#ff5a36" stroke-width="2.5"/></svg><b>Kategori seç</b><span>Renkli kutulardan birine dokun: yemek, futbol, ünlüler… İstersen + ile kendi kategorini aç.</span></li><li><i>3</i><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="10" y="16" width="86" height="34" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="53.0" y="36.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Gün Tabağı</text><rect x="104" y="16" width="86" height="34" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="147.0" y="36.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Pizzalar</text><rect x="10" y="60" width="86" height="34" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="53.0" y="80.96" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Tatlılar</text><rect x="104" y="60" width="86" height="34" rx="6" fill="#f3eee4" stroke="#15121a" stroke-width="2.5"/><text x="147.0" y="80.6" font-size="10" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">+ Yeni paket</text><circle cx="90" cy="46" r="5" fill="#ff5a36" fill-opacity=".9"/><circle cx="90" cy="46" r="10" fill="none" stroke="#ff5a36" stroke-width="2.5"/></svg><b>Paket seç, oyun başlasın</b><span>Pakete dokunduğun an oyun açılır ve o paketten rastgele maddeler gelir.</span></li><li><i>4</i><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="40" y="6" width="120" height="34" rx="8" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="100" y="28" font-size="13" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Karnıyarık</text><rect x="16" y="48" width="52" height="22" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="42.0" y="62.6" font-size="10" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Ali</text><rect x="74" y="48" width="52" height="22" rx="6" fill="#ffd23f" stroke="#15121a" stroke-width="2.5"/><text x="100.0" y="62.6" font-size="10" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Ayşe</text><rect x="132" y="48" width="52" height="22" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="158.0" y="62.6" font-size="10" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Can</text><rect x="16" y="78" width="30" height="24" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="31.0" y="95.4" font-size="15" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">−</text><rect x="52" y="78" width="46" height="24" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="75.0" y="94.68" font-size="13" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">5₺</text><rect x="104" y="78" width="30" height="24" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="119.0" y="95.4" font-size="15" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">+</text><rect x="140" y="78" width="44" height="24" rx="6" fill="#ffd23f" stroke="#15121a" stroke-width="2.5"/><text x="162.0" y="94.32" font-size="12" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Sat</text><circle cx="122" cy="68" r="5" fill="#ff5a36" fill-opacity=".9"/><circle cx="122" cy="68" r="10" fill="none" stroke="#ff5a36" stroke-width="2.5"/><circle cx="182" cy="100" r="5" fill="#ff5a36" fill-opacity=".9"/><circle cx="182" cy="100" r="10" fill="none" stroke="#ff5a36" stroke-width="2.5"/></svg><b>Teklifi gir, kazananı seç, Sat</b><span>Teklifi − / + ile ayarla, en yüksek teklifi veren kişinin adına dokun, Sat'a bas. Sıradaki madde kendiliğinden gelir.</span></li><li><i>5</i><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="4" y="66" width="192" height="40" fill="#ffd23f" stroke="#15121a" stroke-width="2.5"/><rect x="10" y="74" width="58" height="24" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="39.0" y="89.6" font-size="10" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Tüm liste</text><rect x="72" y="74" width="56" height="24" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="100.0" y="89.6" font-size="10" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Karıştır</text><rect x="132" y="74" width="58" height="24" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="161.0" y="89.6" font-size="10" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Sonuçlar</text><rect x="40" y="10" width="120" height="44" rx="8" fill="#fff" stroke="#15121a" stroke-width="2.5"/><path d="M54 24h70M54 34h90M54 44h56" stroke="#15121a" stroke-width="2.5" stroke-linecap="round"/><circle cx="64" cy="96" r="5" fill="#ff5a36" fill-opacity=".9"/><circle cx="64" cy="96" r="10" fill="none" stroke="#ff5a36" stroke-width="2.5"/></svg><b>Alttaki düğmeler</b><span>Sonuçlar: kim ne aldı. ⋯ Diğer: Tüm liste, Etiketler, Karıştır, Yeni oyun.</span></li><li><i>6</i><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="8" y="18" width="60" height="30" rx="6" fill="#4fb3ff" stroke="#15121a" stroke-width="2.5"/><text x="38.0" y="37.32" font-size="12" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Ali</text><rect x="132" y="18" width="60" height="30" rx="6" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="162.0" y="37.32" font-size="12" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Ayşe</text><rect x="70" y="56" width="60" height="40" rx="8" fill="#fff" stroke="#15121a" stroke-width="2.5"/><text x="100" y="81" font-size="11" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">Lahana</text><path d="M70 33h56" stroke="#ff5a36" stroke-width="3"/><path d="M118 26l10 7-10 7" fill="none" stroke="#ff5a36" stroke-width="3"/><text x="38" y="66" font-size="12" font-family="Rubik,sans-serif" font-weight="700" fill="#15121a" text-anchor="middle">−3₺</text><path d="M132 76h26v-26" fill="none" stroke="#15121a" stroke-width="2.5" stroke-dasharray="4 3"/></svg><b>Zorla ver (isteğe bağlı)</b><span>Kötü bir madde mi geldi? Rakibini seç ve Zorla ver'e bas: madde istemese de ona gider, parası gitmez ama bir hakkı dolar. Teklif kadar parayı sen ödersin.</span></li></ol>
       <div class="howmini"><button id="howOpen">? Nasıl oynanır</button><button class="lnk" id="guideOpen">Detaylı rehber</button></div>
     </div>
+    <div class="quick hide" id="quickWrap"><h2 class="qh">Hızlı başla</h2><div class="qbtns" id="quick"></div></div>
+    <div class="ticker" aria-hidden="true"><span class="tklbl"><i></i>SATIŞTA</span><div class="tkwin"><div class="tk" id="ticker"></div></div></div>
     <div id="uniPick" class="hide" style="margin-top:28px">
       <div class="row" style="justify-content:space-between"><h2>Hangi üniversite?</h2><button id="uniBack">← Geri</button></div>
       <div class="unis" id="unis"></div>
@@ -260,12 +358,12 @@ body.ingame .wrap{padding-top:14px;padding-bottom:calc(var(--barH,64px) + 24px)}
     <div id="catView">
     <div class="crumbs"><span id="crumb"></span><button id="backMode">Modu değiştir</button></div>
     <div class="resume hide" id="resume"><span id="resumeTxt"></span><button class="pri" id="resumeBtn">Oyuna devam et</button><button id="resumeDrop">Bırak</button></div>
-    <h1 class="cattitle" id="catLabel">Kategori seç</h1>
+    <div class="cathead"><i class="ci" id="catIco" aria-hidden="true"></i><h1 class="cattitle" id="catLabel">Kategori seç</h1></div>
     <div class="cats" id="tabs"></div>
     </div>
     <div id="packView" class="hide">
     <button class="backcats" id="backCats">← Kategoriler</button>
-    <div class="pvhead"><h1 id="tabTitle"></h1><button id="editTab" title="Kategoriyi düzenle" aria-label="Kategoriyi düzenle">✎ Düzenle</button></div>
+    <div class="pvhead"><i class="ci" id="pvIco" aria-hidden="true"></i><h1 id="tabTitle"></h1><button id="editTab" title="Kategoriyi düzenle" aria-label="Kategoriyi düzenle">✎ Düzenle</button></div>
     <p class="muted hide" id="tabDesc" style="margin:6px 0 0"></p>
     <label class="chk" id="hideWrap"><input type="checkbox" id="hideNames"> Gizli oyun: isim yerine sadece ipucu</label>
     <div class="packs" id="packs"></div>
@@ -651,7 +749,20 @@ const scopeLabel=x=>!x||x==='genel'?'Genel':x==='*uni'?'Tüm üniversiteler':x;
 function renderHome(){
   document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',!!mode&&b.dataset.mode===mode.type));
   $('unis').innerHTML=uniList().map(u=>`<button data-u="${esc(u)}" class="${mode&&mode.uni===u?'pri':''}">${esc(u)}</button>`).join('')||'<span class="muted">Henüz üniversite yok, aşağıdan ekle.</span>';
+  /* Hızlı başla: Genel moddaki popüler paketler, bulunamayan atlanır */
+  const genel=DB.tabs.map((t,ti)=>[t,ti]).filter(([t])=>!t.scope||t.scope==='genel');
+  const qs=QUICK.map(n=>{for(const [t,ti] of genel){const pi=t.packs.findIndex(p=>p.name===n&&p.items.length);if(pi>=0)return {t,ti,pi,p:t.packs[pi]}}}).filter(Boolean);
+  $('quickWrap').classList.toggle('hide',!qs.length);
+  $('quick').innerHTML=qs.map((q,k)=>`<button data-qt="${q.ti}" data-qp="${q.pi}" style="--cb:${CATC[k%4]}"><i class="ci">${catIcon(q.t)}</i><span>${esc(q.p.name)}<small>${esc(q.t.name)}</small></span></button>`).join('');
+  /* kayan bant: paketlerden rastgele madde adları */
+  const all=[];DB.tabs.forEach(t=>t.packs.forEach(p=>p.items.forEach(x=>x.n&&all.push(x.n))));
+  const pick=shuffleArr(all).slice(0,16);
+  const line=pick.map(n=>`<span class="tg">${esc(n)}</span>`).join('');
+  $('ticker').innerHTML=line+line;
 }
+const QUICK=['Gün Tabağı','Futbolcular','Türk Dizileri'];
+$('quick').onclick=e=>{const b=e.target.closest('[data-qt]');if(!b)return;
+  mode={type:'genel'};picking=false;inPacks=true;startGame(+b.dataset.qp,+b.dataset.qt)};
 let picking=false,inPacks=false;
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;
   if(b.dataset.mode==='genel'){mode={type:'genel'};picking=false;inPacks=false;curTab=visIdx()[0]??0;save();show()}
@@ -666,10 +777,29 @@ const pad=n=>String(n).padStart(2,'0');
 const toLines=items=>items.map(x=>x.h?`${x.n} | ${x.h}`:x.n).join('\n');
 const fromLines=t=>t.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i<0?{n:l,h:''}:{n:l.slice(0,i).trim(),h:l.slice(i+1).trim()}});
 
+/* ---------- İKONLAR (kategori kartları, başlıklar, hızlı başla) ---------- */
+const SVG=b=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#15121a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${b}</g></svg>`;
+const ICONS={
+  food:SVG('<circle cx="21" cy="21" r="11" fill="#fff"/><circle cx="21" cy="21" r="6" fill="#ffd23f"/><path d="M5 6v8a2 2 0 0 0 4 0V6M7 14v20M35 6c-3 3-3 9 0 11v17"/>'),
+  ball:SVG('<circle cx="20" cy="20" r="14" fill="#fff"/><path d="M20 14l5.7 4.1-2.2 6.7h-7l-2.2-6.7z" fill="#15121a"/><path d="M20 14V6M25.7 18.1l7.6-2.5M23.5 24.8l4.7 6.5M16.5 24.8l-4.7 6.5M14.3 18.1l-7.6-2.5"/>'),
+  star:SVG('<path d="M20 5l4.4 9.4 10.1 1.2-7.5 7 2 10-9-5-9 5 2-10-7.5-7 10.1-1.2z" fill="#ffd23f"/>'),
+  globe:SVG('<circle cx="20" cy="20" r="14" fill="#9fdcff"/><ellipse cx="20" cy="20" rx="6" ry="14"/><path d="M6 20h28M8.5 12.5h23M8.5 27.5h23"/>'),
+  uni:SVG('<path d="M3 16 20 8l17 8-17 8z" fill="#ffd23f"/><path d="M10 20v8c4 4 16 4 20 0v-8" fill="#fff"/><path d="M34 18v10"/><circle cx="34" cy="31" r="2.5" fill="#ff5a36" stroke-width="2"/>'),
+  glasses:SVG('<path d="M3 17h34M18 20h4"/><rect x="5" y="17" width="13" height="10" rx="4" fill="#15121a"/><rect x="22" y="17" width="13" height="10" rx="4" fill="#15121a"/><path d="M8 20l3 3M25 20l3 3" stroke="#fff" stroke-width="2"/>'),
+  clap:SVG('<rect x="6" y="17" width="28" height="17" rx="2" fill="#fff"/><path d="M6 17 5 10l27-4 1 7z" fill="#15121a"/><path d="M11 10l3 5M18 9l3 5M25 8l3 5" stroke="#fff" stroke-width="2.2"/>'),
+  phone:SVG('<rect x="11" y="4" width="18" height="32" rx="4" fill="#fff"/><path d="M17 31h6"/><path d="M20 24s-6-3.5-6-7.5a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 4-6 7.5-6 7.5z" fill="#ff5a36" stroke-width="2"/>'),
+  car:SVG('<path d="M4 28v-7l3-1 4-7h17l5 7 3 1v7z" fill="#fff"/><path d="M13 15h5v5h-8zM21 15h6l3 5h-9z" fill="#9fdcff" stroke-width="2"/><circle cx="12" cy="28" r="4" fill="#15121a"/><circle cx="29" cy="28" r="4" fill="#15121a"/>'),
+  tag:SVG('<path d="M6 7h16l12 12-14 14L6 20z" fill="#fff3c4"/><circle cx="13" cy="14" r="2.5"/>'),
+  pie:SVG('<circle cx="20" cy="20" r="15" fill="#fff"/><path d="M20 5v15l11 9"/><circle cx="14" cy="16" r="2.5" fill="#ff5a36" stroke="none"/><circle cx="24" cy="13" r="2.5" fill="#ff5a36" stroke="none"/><circle cx="19" cy="28" r="2.5" fill="#ff5a36" stroke="none"/>')};
+const ICON_WORDS=[['food',['yemek','yemeğ','tatlı','içecek','mutfak']],['ball',['futbol','spor','maç']],['star',['ünlü','yıldız','youtuber']],['globe',['ülke','şehir','dünya']],['uni',['üniversite','okul','fakülte','bölüm']],['glasses',['hayat','tarz','marka','moda']],['clap',['dizi','film','sinema']],['phone',['sosyal','uygulama','medya','telefon']],['car',['motor','araç','araba']]];
+const catIcon=t=>{if(!t)return ICONS.tag;if(t.scope&&t.scope!=='genel')return ICONS.uni;
+  const n=(String(t.name||'')+' '+String(t.unit||'')).toLocaleLowerCase('tr');const f=ICON_WORDS.find(([,ws])=>ws.some(w=>n.includes(w)));return ICONS[f?f[0]:'tag']};
+const CATC=['#ff5a36','#2e6bff','#16a065','#8f5cff'];
+
 /* ---------- MENÜ ---------- */
 function renderTabs(){
   if(!mode){$('tabs').innerHTML='';return}
-  $('tabs').innerHTML=visIdx().map(i=>{const t=DB.tabs[i];return `<button data-t="${i}" class="${i===curTab&&!G?'on':''}" aria-pressed="${i===curTab}"><span>${esc(t.name)}<em class="cnt">${t.packs.length} paket</em></span></button>`}).join('')+`<button data-t="new" class="add"><span>${mode.type==='uni'?'+ Yeni üniversite':'+ Yeni kategori'}</span></button>`;
+  $('tabs').innerHTML=visIdx().map(i=>{const t=DB.tabs[i];return `<button data-t="${i}" class="${i===curTab&&!G?'on':''}" aria-pressed="${i===curTab}"><i class="ci">${catIcon(t)}</i><span>${esc(t.name)}<em class="cnt">${t.packs.length} paket</em></span></button>`}).join('')+`<button data-t="new" class="add"><span>${mode.type==='uni'?'+ Yeni üniversite':'+ Yeni kategori'}</span></button>`;
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='new'){const uniMode=mode&&mode.type==='uni';const nm=uniMode?'Yeni Üniversite':'Yeni Kategori';DB.tabs.push({id:uid(),name:nm,scope:uniMode?nm+' '+uid():undefined,unit:'madde',desc:'',packs:[]});curTab=DB.tabs.length-1;G=null;inPacks=true;save();show();openTabEditor();return}
@@ -678,7 +808,7 @@ function renderMenu(){
   if(curTab<0||!DB.tabs[curTab]){$('tabTitle').textContent='Boş';$('tabDesc').textContent='Bu mod için henüz kategori yok.';$('editTab').classList.add('hide');
     $('packs').innerHTML='<div class="empty">Yukarıdaki <b>+ Yeni kategori</b> ile ilk kategorini aç, sonra içine paket ekle.</div>';return}
   $('editTab').classList.remove('hide');
-  const t=tab();$('hideNames').checked=!!DB.set.hidden;$('hideWrap').classList.toggle('hide',!isFootball(t));$('tabTitle').textContent=t.name;$('tabDesc').textContent=t.desc||'';
+  const t=tab();$('pvIco').innerHTML=catIcon(t);$('pvIco').style.setProperty('--cb',CATC[Math.max(0,visIdx().indexOf(curTab))%4]);$('hideNames').checked=!!DB.set.hidden;$('hideWrap').classList.toggle('hide',!isFootball(t));$('tabTitle').textContent=t.name;$('tabDesc').textContent=t.desc||'';
   $('packs').innerHTML=t.packs.map((p,i)=>{const hid=p.items.some(x=>x.h);
     return `<div class="pack" role="button" tabindex="0" data-p="${i}"><span class="no">${pad(i+1)}</span><b>${esc(p.name)}</b><small>${p.items.length} ${esc(p.u||t.unit||'madde')}${p.items.length<DB.set.players.length*DB.set.limit?` · herkes ${Math.max(1,Math.floor(p.items.length/DB.set.players.length))} alır`:''}${hid&&isFootball(t)?(DB.set.hidden?' · gizli':' · ipuçlu'):''}</small><button class="ed" data-e="${i}" aria-label="${esc(p.name)} düzenle">✎</button></div>`}).join('')
     +`<button class="pack add" data-new="1">+ Yeni paket</button><button class="pack add" data-import="1">Kodla ekle</button>`;
@@ -1073,7 +1203,7 @@ function show(){
   const v=G?'oyun':home?'secim':inPacks?'paket':'menu';
   if(!home&&!G){const p=paused&&DB.tabs[paused.tab]?.packs[paused.pack];$('resume').classList.toggle('hide',!p);
     if(p)$('resumeTxt').textContent=`Yarım kalan oyun: ${p.name} (${Object.keys(paused.sold).length}/${paused.ord.length} satıldı)`;
-    $('crumb').textContent=mode.type==='genel'?'Mod: Genel':'Mod: Üniversite';$('catLabel').textContent=mode.type==='genel'?'Kategori seç':'Üniversite seç';$('backCats').textContent=mode.type==='genel'?'← Kategoriler':'← Üniversiteler'}
+    $('crumb').textContent=mode.type==='genel'?'Mod: Genel':'Mod: Üniversite';$('catLabel').textContent=mode.type==='genel'?'Kategori seç':'Üniversite seç';$('catIco').innerHTML=mode.type==='genel'?ICONS.pie:ICONS.uni;$('backCats').textContent=mode.type==='genel'?'← Kategoriler':'← Üniversiteler'}
   if(v!==curView){const first=curView===null;curView=v;
     try{if(location.hash.slice(1)!==ROUTES[v]){if(first)location.replace('#'+ROUTES[v]);else location.hash=ROUTES[v]}}catch(_){}
     try{window.scrollTo(0,0)}catch(_){}}
